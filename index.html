@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="日日推進" />
-  <meta name="theme-color" content="#312e81" />
-  <title>日日推進 — 重要計畫與習慣追蹤</title>
+  <meta name="apple-mobile-web-app-title" content="日日精進" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <title>日日精進 — 重要計畫與習慣追蹤</title>
   <script>
     // 偵測 iOS 主畫面獨立模式，並以 canvas 產生 180/192/512 PNG 圖示與動態 Manifest
     (function bootstrapIconsAndShell() {
       try {
+        try {   // v1.3：外觀設定（只存在這台裝置）
+          var th = localStorage.getItem("daily_progress_theme_v1");
+          if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+        } catch (e0) {}
         if ((window.navigator && window.navigator.standalone) ||
             (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)) {
           document.documentElement.classList.add("ios-standalone");
@@ -21,32 +25,30 @@
           c.width = size; c.height = size;
           var ctx = c.getContext("2d");
           if (!ctx) return "";
-          var g = ctx.createLinearGradient(0, 0, size, size);
-          g.addColorStop(0, "#312e81");
-          g.addColorStop(0.55, "#4f46e5");
-          g.addColorStop(1, "#818cf8");
-          ctx.fillStyle = g;
+          // v1.3 圖示「七日階梯」：七根逐日升高的長條，最後一根是金色，上方一輪晨光（以 104 為設計單位等比放大）
+          var k = size / 104;
+          ctx.fillStyle = "#1e1b4b";
           ctx.fillRect(0, 0, size, size);
-          var cx = size * 0.5, cy = size * 0.52, r = size * 0.32;
-          ctx.lineCap = "round";
-          // 底環
-          ctx.strokeStyle = "rgba(255,255,255,0.22)";
-          ctx.lineWidth = size * 0.07;
-          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-          // 進度環
-          ctx.strokeStyle = "#fde68a";
-          ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI * 0.95); ctx.stroke();
-          // 向上箭頭
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = size * 0.06;
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-          ctx.moveTo(cx, cy + size * 0.15);
-          ctx.lineTo(cx, cy - size * 0.13);
-          ctx.moveTo(cx - size * 0.11, cy - size * 0.02);
-          ctx.lineTo(cx, cy - size * 0.13);
-          ctx.lineTo(cx + size * 0.11, cy - size * 0.02);
-          ctx.stroke();
+          var rr = function (x, y, w, h, r) {
+            x *= k; y *= k; w *= k; h *= k; r *= k;
+            ctx.beginPath();
+            ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath(); ctx.fill();
+          };
+          ctx.strokeStyle = "#4338ca"; ctx.lineWidth = 2 * k; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(10 * k, 90 * k); ctx.lineTo(94 * k, 90 * k); ctx.stroke();
+          var hs = [10, 16, 22, 28, 34, 41, 50], ops = [0.35, 0.45, 0.55, 0.65, 0.75, 0.88, 1];
+          for (var i = 0; i < 7; i++) {
+            ctx.globalAlpha = ops[i];
+            ctx.fillStyle = i === 6 ? "#fbbf24" : "#818cf8";
+            rr(11.5 + i * 12, 86 - hs[i], 9, hs[i], 2);
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath(); ctx.arc(78 * k, 21 * k, 7 * k, 0, Math.PI * 2); ctx.fill();
           return c.toDataURL("image/png");
         }
         var png180 = drawBrandPng(180), png192 = drawBrandPng(192), png512 = drawBrandPng(512);
@@ -60,8 +62,8 @@
           document.head.appendChild(l2);
         }
         var manifest = {
-          name: "日日推進 — 重要計畫與習慣追蹤",
-          short_name: "日日推進",
+          name: "日日精進 — 重要計畫與習慣追蹤",
+          short_name: "日日精進",
           start_url: "./",
           display: "standalone",
           background_color: "#f1f5f9",
@@ -97,6 +99,10 @@
       --red: #dc2626;
       --red-bg: #fee2e2;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --ch-grid: #eef2f6; --ch-base: #cbd5e1; --ch-bar: #a5b4fc; --ch-bar-hi: #4f46e5;
+      --c-bar: #6366f1; --c-bar-live: #a5b4fc; --c-goal: #334155; --c-avg: #312e81; --c-range: #818cf8; --c-range-live: #c7d2fe; --c-dot: #4f46e5;
+      --c-done: #16a34a; --c-miss: #e2e8f0; --c-off: #cbd5e1; --surface2: #f8fafc;
+      --heat0: #f1f5f9; --heat1: #dcfce7; --heat2: #bbf7d0; --heat3: #86efac; --heat4: #4ade80; --heat5: #15803d; --heat5-text: #ffffff;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -335,6 +341,19 @@
     .habit-tile.skip-mode { border-color: #a5b4fc; }
     .habit-tile.skip-mode.done { opacity: 0.55; }
     .skip-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--primary-bg); border: 1px solid var(--primary-border); color: var(--primary-dark); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
+    .hab-strip span.wk { background: var(--wk-cell, #eef2f6); }
+    .h-chip .wk-count { font-size: 11px; font-weight: 800; opacity: 0.75; }
+    .seg-row { display: grid; grid-template-columns: 92px 58px 1fr 28px; gap: 6px; align-items: center; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid var(--line-soft, #f1f5f9); }
+    .seg-row .sr-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .seg-row .sr-min { color: var(--text-soft); font-weight: 700; }
+    .seg-row .sr-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-soft); }
+    .icon-btn.sm { width: 28px; height: 28px; font-size: 12px; }
+    .note-row .nt .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+    .ch-grid { stroke: var(--ch-grid); stroke-width: 1; }
+    .ch-base { stroke: var(--ch-base); stroke-width: 1; }
+    .ch-lbl { font-size: 10px; fill: var(--muted); }
+    .ch-bar { fill: var(--ch-bar); }
+    .ch-bar-hi { fill: var(--ch-bar-hi); }
     .skip-banner .btn { flex-shrink: 0; white-space: nowrap; }
     .hab-strip span.skip { background: repeating-linear-gradient(135deg, #cbd5e1 0 2px, #f1f5f9 2px 4px); }
     .lg-skip { background: repeating-linear-gradient(135deg, #cbd5e1 0 2px, #f1f5f9 2px 4px); }
@@ -380,9 +399,9 @@
     .dist-track { height: 10px; background: #f1f5f9; border-radius: 0 4px 4px 0; overflow: hidden; }
     .dist-fill { height: 100%; border-radius: 0 4px 4px 0; }
     .hab-strip { display: grid; gap: 2px; margin-top: 5px; }
-    .hab-strip span { height: 12px; border-radius: 2px; background: #e2e8f0; }
-    .hab-strip span.done { background: #16a34a; }
-    .hab-strip span.off { background: transparent; border: 1px dashed #e2e8f0; }
+    .hab-strip span { height: 12px; border-radius: 2px; background: var(--c-miss); }
+    .hab-strip span.done { background: var(--c-done); }
+    .hab-strip span.off { background: transparent; border: 1px dashed var(--c-miss); }
     .hab-strip span.na { background: transparent; }
     .stat-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .stat-line div { background: #f8fafc; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
@@ -391,16 +410,16 @@
     .cal-nav strong { font-size: 15px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .cal-wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0; }
-    .cal-cell { border: 1px solid var(--border); border-radius: 9px; background: #fff; min-height: 46px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; color: var(--text); }
+    .cal-cell { border: 1px solid var(--border); border-radius: 9px; background: var(--card); min-height: 46px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; color: var(--text); }
     .cal-cell .cd { font-size: 13px; font-weight: 800; line-height: 1.1; }
     .cal-cell .cr { font-size: 10px; font-weight: 700; line-height: 1.1; color: var(--text-soft); min-height: 11px; }
-    .cal-cell.h0 { background: #f1f5f9; }
-    .cal-cell.h1 { background: #dcfce7; border-color: #dcfce7; }
-    .cal-cell.h2 { background: #bbf7d0; border-color: #bbf7d0; }
-    .cal-cell.h3 { background: #86efac; border-color: #86efac; }
-    .cal-cell.h4 { background: #4ade80; border-color: #4ade80; }
-    .cal-cell.h5 { background: #15803d; border-color: #15803d; color: #fff; }
-    .cal-cell.h5 .cr { color: #f0fdf4; }
+    .cal-cell.h0 { background: var(--heat0); }
+    .cal-cell.h1 { background: var(--heat1); border-color: var(--heat1); }
+    .cal-cell.h2 { background: var(--heat2); border-color: var(--heat2); }
+    .cal-cell.h3 { background: var(--heat3); border-color: var(--heat3); }
+    .cal-cell.h4 { background: var(--heat4); border-color: var(--heat4); }
+    .cal-cell.h5 { background: var(--heat5); border-color: var(--heat5); color: var(--heat5-text); }
+    .cal-cell.h5 .cr { color: var(--heat5-text); }
     .cal-cell.today { box-shadow: 0 0 0 2px var(--primary-dark) inset; }
     .cal-cell.sel { outline: 3px solid var(--primary); outline-offset: 1px; }
     .cal-cell[disabled] { opacity: 0.35; cursor: default; }
@@ -415,6 +434,118 @@
     details.tbl summary { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); cursor: pointer; padding: 4px 0; }
     #viz-tip { position: fixed; z-index: 300; display: none; background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; padding: 7px 10px; border-radius: 8px; white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25); max-width: 240px; }
     code { background: #f1f5f9; border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+
+    /* v1.3 深色模式：data-theme="dark" 強制深色；沒有指定時跟隨系統 */
+    :root[data-theme="dark"] { --primary: #6366f1; --primary-dark: #c7d2fe; --primary-bg: #1e1b4b; --primary-border: #3730a3; --bg: #0b1120; --card: #172033; --text: #e2e8f0; --text-soft: #cbd5e1; --muted: #94a3b8; --border: #2c3a52; --green: #22c55e; --green-bg: rgba(34,197,94,0.16); --amber: #fbbf24; --amber-bg: rgba(245,158,11,0.16); --red: #f87171; --red-bg: rgba(248,113,113,0.16); --shadow: none; --ch-grid: #22304a; --ch-base: #3b4a63; --ch-bar: #3f4590; --ch-bar-hi: #a5b4fc; --c-bar: #818cf8; --c-bar-live: #3f4590; --c-goal: #cbd5e1; --c-avg: #c7d2fe; --c-range: #6366f1; --c-range-live: #3f4590; --c-dot: #a5b4fc; --c-done: #22c55e; --c-miss: #2c3a52; --c-off: #475569; --surface2: #111a2b; --wk-cell: #1e293b; --line-soft: #22304a; --heat0: #1e293b; --heat1: #14352a; --heat2: #166534; --heat3: #15803d; --heat4: #22c55e; --heat5: #86efac; --heat5-text: #052e16; color-scheme: dark; }
+    :root[data-theme="dark"], :root[data-theme="dark"] body {background: #0b1120; }
+    :root[data-theme="dark"] .app-header {background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); box-shadow: none; }
+    :root[data-theme="dark"] .bottom-nav {background: #111a2b; }
+    :root[data-theme="dark"] .nav-btn.active .nav-ico {background: #1e1b4b; }
+    :root[data-theme="dark"] .card {border-color: #22304a; }
+    :root[data-theme="dark"] .hint, :root[data-theme="dark"] .routine-tile, :root[data-theme="dark"] .sync-status-banner, :root[data-theme="dark"] .sync-scope-box, :root[data-theme="dark"] .repo-usage-grid div, :root[data-theme="dark"] .tile, :root[data-theme="dark"] .stat-line div, :root[data-theme="dark"] .badge-status, :root[data-theme="dark"] .ver-preview {background: #111a2b; border-color: #2c3a52; }
+    :root[data-theme="dark"] .date-bar {background: #172033; }
+    :root[data-theme="dark"] .date-nav-btn, :root[data-theme="dark"] .date-display-wrap, :root[data-theme="dark"] .btn, :root[data-theme="dark"] .icon-btn, :root[data-theme="dark"] .adv-chip, :root[data-theme="dark"] .h-chip, :root[data-theme="dark"] .wd-picker label, :root[data-theme="dark"] .seg button, :root[data-theme="dark"] .time-wrap {background: #1e293b; border-color: #2c3a52; }
+    :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea {background: #111a2b !important; border-color: #2c3a52 !important; color: #e2e8f0 !important; }
+    :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .seg button.on {background: var(--primary); border-color: var(--primary); color: #fff; }
+    :root[data-theme="dark"] .btn-danger {background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.35); color: #fca5a5; }
+    :root[data-theme="dark"] .timer-card .btn-danger {background: #fff !important; color: #dc2626; }
+    :root[data-theme="dark"] .btn-green {color: #052e16; }
+    :root[data-theme="dark"] .badge-indigo {background: #1e1b4b; color: #c7d2fe; }
+    :root[data-theme="dark"] .badge-green {color: #86efac; }
+    :root[data-theme="dark"] .badge-amber {color: #fcd34d; }
+    :root[data-theme="dark"] .badge-red {color: #fca5a5; }
+    :root[data-theme="dark"] .badge-slate {background: #2c3a52; color: #e2e8f0; }
+    :root[data-theme="dark"] .prog-track, :root[data-theme="dark"] .dist-track {background: #2c3a52; }
+    :root[data-theme="dark"] .hero {background: linear-gradient(135deg, #1e1b4b, #1b1940); }
+    :root[data-theme="dark"] .focus-card {background: linear-gradient(180deg, #1b1f3f, #172033); }
+    :root[data-theme="dark"] .time-wrap .time-big.empty {color: #64748b; }
+    :root[data-theme="dark"] .timer-card {background: linear-gradient(135deg, #1e1b4b, #3730a3); }
+    :root[data-theme="dark"] .proj-row, :root[data-theme="dark"] .mg-row, :root[data-theme="dark"] .note-row, :root[data-theme="dark"] .ver-row, :root[data-theme="dark"] table.data th, :root[data-theme="dark"] table.data td {border-bottom-color: #22304a; }
+    :root[data-theme="dark"] .proj-row.running {background: #1e1b4b; }
+    :root[data-theme="dark"] .adv-chip.on, :root[data-theme="dark"] .h-chip.done {background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+    :root[data-theme="dark"] .habit-tile {background: #111a2b; border-color: #2c3a52; }
+    :root[data-theme="dark"] .habit-tile .ht-check {border-color: #475569; }
+    :root[data-theme="dark"] .habit-tile.done {background: rgba(34,197,94,0.12); border-color: #16a34a; }
+    :root[data-theme="dark"] .h-chip.skip, :root[data-theme="dark"] .habit-tile.skip {background: #111a2b; border-color: #475569; }
+    :root[data-theme="dark"] .habit-tile.skip-mode {border-color: #6366f1; }
+    :root[data-theme="dark"] .swatch.on {box-shadow: 0 0 0 2px #172033 inset; }
+    :root[data-theme="dark"] .sync-status-banner.ok, :root[data-theme="dark"] .repo-alert.ok, :root[data-theme="dark"] .badge-status.ok {background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    :root[data-theme="dark"] .sync-status-banner.err, :root[data-theme="dark"] .repo-alert.danger {color: #fca5a5; }
+    :root[data-theme="dark"] .repo-alert.info {background: rgba(14,165,233,0.15); color: #7dd3fc; }
+    :root[data-theme="dark"] .repo-alert.warn {color: #fcd34d; }
+    :root[data-theme="dark"] .ver-diff .diff-add {color: #86efac; }
+    :root[data-theme="dark"] .ver-diff .diff-del {color: #fca5a5; }
+    :root[data-theme="dark"] .modal-backdrop {background: rgba(0,0,0,0.6); }
+    :root[data-theme="dark"] .modal-sheet {background: #172033; box-shadow: none; border-top: 1px solid #2c3a52; }
+    :root[data-theme="dark"] .close-x {background: #22304a; color: #e2e8f0; }
+    :root[data-theme="dark"] #toast {background: rgba(51,65,85,0.96); }
+    :root[data-theme="dark"] #viz-tip {background: #020617; border: 1px solid #334155; }
+    :root[data-theme="dark"] #error-banner {background: #450a0a; color: #fecaca; border-bottom-color: #7f1d1d; }
+    :root[data-theme="dark"] #error-banner button {color: #fecaca; background: rgba(254,202,202,0.12); }
+    :root[data-theme="dark"] .hab-strip span.skip, :root[data-theme="dark"] .lg-skip {background: repeating-linear-gradient(135deg, #475569 0 2px, #1e293b 2px 4px); }
+    :root[data-theme="dark"] .lg-dash {border-top-color: #cbd5e1; }
+    :root[data-theme="dark"] .lg-line {border-top-color: #c7d2fe; }
+    :root[data-theme="dark"] code {background: #22304a; }
+    :root[data-theme="dark"] .btn-soft { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-dark); }
+    :root[data-theme="dark"] .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
+    :root[data-theme="dark"] .wd-picker label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+    :root[data-theme="dark"] .cal-cell:disabled { background: transparent; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) { --primary: #6366f1; --primary-dark: #c7d2fe; --primary-bg: #1e1b4b; --primary-border: #3730a3; --bg: #0b1120; --card: #172033; --text: #e2e8f0; --text-soft: #cbd5e1; --muted: #94a3b8; --border: #2c3a52; --green: #22c55e; --green-bg: rgba(34,197,94,0.16); --amber: #fbbf24; --amber-bg: rgba(245,158,11,0.16); --red: #f87171; --red-bg: rgba(248,113,113,0.16); --shadow: none; --ch-grid: #22304a; --ch-base: #3b4a63; --ch-bar: #3f4590; --ch-bar-hi: #a5b4fc; --c-bar: #818cf8; --c-bar-live: #3f4590; --c-goal: #cbd5e1; --c-avg: #c7d2fe; --c-range: #6366f1; --c-range-live: #3f4590; --c-dot: #a5b4fc; --c-done: #22c55e; --c-miss: #2c3a52; --c-off: #475569; --surface2: #111a2b; --wk-cell: #1e293b; --line-soft: #22304a; --heat0: #1e293b; --heat1: #14352a; --heat2: #166534; --heat3: #15803d; --heat4: #22c55e; --heat5: #86efac; --heat5-text: #052e16; color-scheme: dark; }
+    :root:not([data-theme="light"]), :root:not([data-theme="light"]) body {background: #0b1120; }
+    :root:not([data-theme="light"]) .app-header {background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); box-shadow: none; }
+    :root:not([data-theme="light"]) .bottom-nav {background: #111a2b; }
+    :root:not([data-theme="light"]) .nav-btn.active .nav-ico {background: #1e1b4b; }
+    :root:not([data-theme="light"]) .card {border-color: #22304a; }
+    :root:not([data-theme="light"]) .hint, :root:not([data-theme="light"]) .routine-tile, :root:not([data-theme="light"]) .sync-status-banner, :root:not([data-theme="light"]) .sync-scope-box, :root:not([data-theme="light"]) .repo-usage-grid div, :root:not([data-theme="light"]) .tile, :root:not([data-theme="light"]) .stat-line div, :root:not([data-theme="light"]) .badge-status, :root:not([data-theme="light"]) .ver-preview {background: #111a2b; border-color: #2c3a52; }
+    :root:not([data-theme="light"]) .date-bar {background: #172033; }
+    :root:not([data-theme="light"]) .date-nav-btn, :root:not([data-theme="light"]) .date-display-wrap, :root:not([data-theme="light"]) .btn, :root:not([data-theme="light"]) .icon-btn, :root:not([data-theme="light"]) .adv-chip, :root:not([data-theme="light"]) .h-chip, :root:not([data-theme="light"]) .wd-picker label, :root:not([data-theme="light"]) .seg button, :root:not([data-theme="light"]) .time-wrap {background: #1e293b; border-color: #2c3a52; }
+    :root:not([data-theme="light"]) input, :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) textarea {background: #111a2b !important; border-color: #2c3a52 !important; color: #e2e8f0 !important; }
+    :root:not([data-theme="light"]) .btn-primary, :root:not([data-theme="light"]) .seg button.on {background: var(--primary); border-color: var(--primary); color: #fff; }
+    :root:not([data-theme="light"]) .btn-danger {background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.35); color: #fca5a5; }
+    :root:not([data-theme="light"]) .timer-card .btn-danger {background: #fff !important; color: #dc2626; }
+    :root:not([data-theme="light"]) .btn-green {color: #052e16; }
+    :root:not([data-theme="light"]) .badge-indigo {background: #1e1b4b; color: #c7d2fe; }
+    :root:not([data-theme="light"]) .badge-green {color: #86efac; }
+    :root:not([data-theme="light"]) .badge-amber {color: #fcd34d; }
+    :root:not([data-theme="light"]) .badge-red {color: #fca5a5; }
+    :root:not([data-theme="light"]) .badge-slate {background: #2c3a52; color: #e2e8f0; }
+    :root:not([data-theme="light"]) .prog-track, :root:not([data-theme="light"]) .dist-track {background: #2c3a52; }
+    :root:not([data-theme="light"]) .hero {background: linear-gradient(135deg, #1e1b4b, #1b1940); }
+    :root:not([data-theme="light"]) .focus-card {background: linear-gradient(180deg, #1b1f3f, #172033); }
+    :root:not([data-theme="light"]) .time-wrap .time-big.empty {color: #64748b; }
+    :root:not([data-theme="light"]) .timer-card {background: linear-gradient(135deg, #1e1b4b, #3730a3); }
+    :root:not([data-theme="light"]) .proj-row, :root:not([data-theme="light"]) .mg-row, :root:not([data-theme="light"]) .note-row, :root:not([data-theme="light"]) .ver-row, :root:not([data-theme="light"]) table.data th, :root:not([data-theme="light"]) table.data td {border-bottom-color: #22304a; }
+    :root:not([data-theme="light"]) .proj-row.running {background: #1e1b4b; }
+    :root:not([data-theme="light"]) .adv-chip.on, :root:not([data-theme="light"]) .h-chip.done {background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+    :root:not([data-theme="light"]) .habit-tile {background: #111a2b; border-color: #2c3a52; }
+    :root:not([data-theme="light"]) .habit-tile .ht-check {border-color: #475569; }
+    :root:not([data-theme="light"]) .habit-tile.done {background: rgba(34,197,94,0.12); border-color: #16a34a; }
+    :root:not([data-theme="light"]) .h-chip.skip, :root:not([data-theme="light"]) .habit-tile.skip {background: #111a2b; border-color: #475569; }
+    :root:not([data-theme="light"]) .habit-tile.skip-mode {border-color: #6366f1; }
+    :root:not([data-theme="light"]) .swatch.on {box-shadow: 0 0 0 2px #172033 inset; }
+    :root:not([data-theme="light"]) .sync-status-banner.ok, :root:not([data-theme="light"]) .repo-alert.ok, :root:not([data-theme="light"]) .badge-status.ok {background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    :root:not([data-theme="light"]) .sync-status-banner.err, :root:not([data-theme="light"]) .repo-alert.danger {color: #fca5a5; }
+    :root:not([data-theme="light"]) .repo-alert.info {background: rgba(14,165,233,0.15); color: #7dd3fc; }
+    :root:not([data-theme="light"]) .repo-alert.warn {color: #fcd34d; }
+    :root:not([data-theme="light"]) .ver-diff .diff-add {color: #86efac; }
+    :root:not([data-theme="light"]) .ver-diff .diff-del {color: #fca5a5; }
+    :root:not([data-theme="light"]) .modal-backdrop {background: rgba(0,0,0,0.6); }
+    :root:not([data-theme="light"]) .modal-sheet {background: #172033; box-shadow: none; border-top: 1px solid #2c3a52; }
+    :root:not([data-theme="light"]) .close-x {background: #22304a; color: #e2e8f0; }
+    :root:not([data-theme="light"]) #toast {background: rgba(51,65,85,0.96); }
+    :root:not([data-theme="light"]) #viz-tip {background: #020617; border: 1px solid #334155; }
+    :root:not([data-theme="light"]) #error-banner {background: #450a0a; color: #fecaca; border-bottom-color: #7f1d1d; }
+    :root:not([data-theme="light"]) #error-banner button {color: #fecaca; background: rgba(254,202,202,0.12); }
+    :root:not([data-theme="light"]) .hab-strip span.skip, :root:not([data-theme="light"]) .lg-skip {background: repeating-linear-gradient(135deg, #475569 0 2px, #1e293b 2px 4px); }
+    :root:not([data-theme="light"]) .lg-dash {border-top-color: #cbd5e1; }
+    :root:not([data-theme="light"]) .lg-line {border-top-color: #c7d2fe; }
+    :root:not([data-theme="light"]) code {background: #22304a; }
+    :root:not([data-theme="light"]) .btn-soft { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-dark); }
+    :root:not([data-theme="light"]) .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
+    :root:not([data-theme="light"]) .wd-picker label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+    :root:not([data-theme="light"]) .cal-cell:disabled { background: transparent; }
+    }
   </style>
 </head>
 <body>
@@ -422,13 +553,13 @@
     <div class="header-left">
       <img id="brand-icon" class="brand-icon" alt="" />
       <div style="min-width:0;">
-        <div class="header-title">日日推進</div>
+        <div class="header-title">日日精進</div>
         <div class="header-sub">重要計畫與習慣追蹤</div>
       </div>
     </div>
     <div class="header-right">
       <button type="button" id="sync-pill" class="sync-pill" data-action="goto-sync">☁️ 未設定</button>
-      <span class="ver-pill" id="ver-pill">v1.2.0</span>
+      <span class="ver-pill" id="ver-pill">v1.3.0</span>
     </div>
   </header>
   <div id="error-banner"><span id="error-text"></span><button type="button" data-action="dismiss-error">關閉</button></div>
@@ -486,6 +617,16 @@
             <div class="meta" style="margin:-4px 0 10px;line-height:1.5;">分界時間以前的紀錄算前一天。例如設 04:00，凌晨 1 點按「就寢」或打勾習慣，都會記在前一天。目標設 0 表示不設目標。</div>
             <button type="submit" class="btn btn-primary btn-block">💾 儲存一般設定</button>
           </form>
+        </div>
+
+        <div class="card" id="theme-card">
+          <div class="card-title"><span>🌓 外觀</span><span class="meta">只套用在這台裝置</span></div>
+          <div class="seg" id="theme-seg">
+            <button type="button" data-action="set-theme" data-theme="auto">跟隨系統</button>
+            <button type="button" data-action="set-theme" data-theme="light">☀️ 淺色</button>
+            <button type="button" data-action="set-theme" data-theme="dark">🌙 深色</button>
+          </div>
+          <div class="meta" style="margin-top:8px;">「跟隨系統」會依照 iPhone／iPad 的「設定 → 螢幕顯示與亮度」自動切換。</div>
         </div>
 
         <div class="card" id="badge-card">
@@ -548,10 +689,10 @@
 
         <div class="card">
           <div class="card-title"><span>🗂️ 資料管理</span></div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px;background:#f8fafc;border-radius:12px;border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);">
             <img id="settings-icon-preview" style="width:52px;height:52px;border-radius:12px;box-shadow:0 3px 8px rgba(49,46,129,0.25);" alt="" />
             <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:800;">日日推進 — 本機優先離線 PWA</div>
+              <div style="font-size:14px;font-weight:800;">日日精進 — 本機優先離線 PWA</div>
               <div id="storage-engine-text" style="font-size:11.5px;color:var(--primary);font-weight:700;">儲存引擎：初始化中...</div>
               <div id="offline-shell-text" style="font-size:11.5px;color:var(--muted);font-weight:700;">離線啟動：檢查中...</div>
             </div>
@@ -564,7 +705,7 @@
           </div>
           <button type="button" class="btn btn-soft btn-block" data-action="reload-app">🔄 重新載入更新（保留本機資料）</button>
           <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" />
-          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">日日推進 <strong id="ver-foot">v1.2.0</strong> • Local-First Offline PWA</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">日日精進 <strong id="ver-foot">v1.3.0</strong> • Local-First Offline PWA</div>
         </div>
       </section>
     </main>
@@ -598,11 +739,34 @@
           <button type="button" class="btn btn-sm" data-action="entry-add" data-add="0">歸零</button>
         </div>
         <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="entry-adv" /> 今天有推進（有填時間會自動勾選）</label>
+        <div id="entry-segs" style="margin-bottom:10px;"></div>
         <div class="form-group">
           <label for="entry-note">簡短筆記（選填）</label>
           <input type="text" id="entry-note" maxlength="200" placeholder="例如：完成第三章初稿" />
         </div>
         <button type="submit" class="btn btn-primary btn-block">💾 儲存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- v1.3：停止計時後的筆記 -->
+  <div id="modal-stop" class="modal-backdrop" data-backdrop="modal-stop">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2 id="stop-title">■ 已記錄</h2><button type="button" class="close-x" data-action="stop-skip">✕</button></div>
+      <div class="meta" id="stop-range" style="margin:-6px 0 10px;"></div>
+      <form id="stop-form">
+        <div id="stop-long" class="repo-alert warn" style="margin:0 0 10px;">
+          ⏰ 這次計時超過 4 小時。如果中途忘了停止，可以直接改成實際的分鐘數：
+          <input type="number" id="stop-min" min="0" max="1440" step="1" inputmode="numeric" style="margin-top:6px;" aria-label="實際分鐘數" />
+        </div>
+        <div class="form-group">
+          <label for="stop-note">這段做了什麼？（選填）</label>
+          <input type="text" id="stop-note" maxlength="100" placeholder="例如：第四章寫完 1,200 字" />
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <button type="button" class="btn" data-action="stop-skip">略過</button>
+          <button type="submit" class="btn btn-primary">💾 儲存</button>
+        </div>
       </form>
     </div>
   </div>
@@ -634,6 +798,22 @@
             <input type="number" id="item-goal" min="1" max="10080" step="1" inputmode="numeric" aria-label="目標數字" placeholder="—" />
           </div>
           <div class="meta" id="item-goal-hint" style="margin-top:4px;">例如每週 300 分鐘，或每週推進 4 天。每週從週一算起。</div>
+        </div>
+        <div class="form-group" id="item-freq-group">
+          <span class="field-label">頻率</span>
+          <div class="seg" id="item-freq-seg">
+            <button type="button" data-action="pick-freq" data-freq="days">指定星期幾</button>
+            <button type="button" data-action="pick-freq" data-freq="week">每週 N 次</button>
+          </div>
+          <input type="hidden" id="item-freq" value="days" />
+        </div>
+        <div class="form-group" id="item-perweek-group">
+          <label for="item-perweek">每週要做幾次</label>
+          <select id="item-perweek">
+            <option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option>
+            <option value="4">4 次</option><option value="5">5 次</option><option value="6">6 次</option>
+          </select>
+          <div class="meta" style="margin-top:4px;">哪天做都可以，一週做到的天數達到次數就算達標；連續紀錄以「週」計算。</div>
         </div>
         <div class="form-group" id="item-days-group">
           <span class="field-label">哪幾天要做</span>
@@ -717,12 +897,13 @@
     (function () {
       "use strict";
       // ==================== 常數 ====================
-      var APP_VER = "1.2.0";
+      var APP_VER = "1.3.0";
       var APP_ID = "daily-progress";
       var LS_STATE_KEY = "daily_progress_state_v1";
       var LS_GH_KEY = "daily_progress_gh_v1";
       var LS_REPO_STATS_KEY = "daily_progress_repo_stats_v1";
       var LS_BADGE_KEY = "daily_progress_badge_v1";   // v1.2：徽章開關只存在這台裝置
+      var LS_THEME_KEY = "daily_progress_theme_v1";   // v1.3：外觀（auto / light / dark）
       var DB_NAME = "daily-progress-db";
       var DEFAULT_SYNC_PATH = "daily-progress-sync.json";
       var PAIRING_PREFIX = "DP1";
@@ -860,6 +1041,8 @@
           name: String(h.name || "未命名習慣").slice(0, 40),
           emoji: String(h.emoji || "").slice(0, 4),
           days: days,
+          freq: h.freq === "week" ? "week" : "days",                    // v1.3：days＝指定星期幾；week＝每週 N 次
+          perWeek: clamp(Math.round(num(h.perWeek, 3)), 1, 7),
           order: num(h.order, i),
           createdAt: num(h.createdAt, upd),
           archivedAt: num(h.archivedAt, 0),
@@ -883,6 +1066,7 @@
             adv: Boolean(e.adv),
             min: clamp(Math.round(num(e.min, 0)), 0, 1440),
             note: String(e.note || "").slice(0, 200),
+            segs: normSegs(e.segs),   // v1.3：計時分段 [{ s 開始, e 結束, n 筆記 }]
             u: num(e.u, 0)
           };
         });
@@ -893,6 +1077,12 @@
           out.h[hid] = { done: done, skip: !done && Boolean(e.skip), u: num(e.u, 0) };   // v1.2：skip＝休息日豁免
         });
         return out;
+      }
+      function normSegs(a) {
+        if (!Array.isArray(a)) return [];
+        return a.filter(function (x) { return x && num(x.s, 0) > 0 && num(x.e, 0) > num(x.s, 0); }).slice(-50).map(function (x) {
+          return { s: num(x.s, 0), e: num(x.e, 0), n: String(x.n || "").slice(0, 100) };
+        });
       }
       function normalizeDataset(raw) {
         var r = raw && typeof raw === "object" ? raw : {};
@@ -1045,7 +1235,7 @@
       async function decryptPayload(env, pass) {
         if (!env || typeof env !== "object") throw new Error("雲端檔案格式無效");
         if (env.app && env.app !== APP_ID) {
-          throw new Error("這個雲端檔案不是日日推進的資料（app=" + env.app + "），請改用另一個「同步檔案路徑」，以免覆蓋其他程式的資料");
+          throw new Error("這個雲端檔案不是日日精進的資料（app=" + env.app + "），請改用另一個「同步檔案路徑」，以免覆蓋其他程式的資料");
         }
         // v1.2：雲端由較新版本寫入時先停下，避免舊版程式把新欄位洗掉
         if (env.appVer && cmpVer(env.appVer, APP_VER) > 0) {
@@ -1073,7 +1263,7 @@
         try { obj = JSON.parse(new TextDecoder("utf-8").decode(plain)); }
         catch (e) { throw new Error("雲端資料無法解析，已中止同步以保護資料"); }
         if (!obj || typeof obj !== "object" || (obj.dailyLogs && !obj.days)) {
-          throw new Error("雲端資料不是日日推進的格式，已中止同步以保護資料");
+          throw new Error("雲端資料不是日日精進的格式，已中止同步以保護資料");
         }
         return obj;
       }
@@ -1162,7 +1352,7 @@
       function habitsForDate(date) {
         var wd = weekdayOf(date);
         return state.habits.filter(function (h) {
-          return !h.deletedAt && h.days.indexOf(wd) !== -1 && (!h.archivedAt || logicalDayOfTs(h.archivedAt) > date);
+          return !h.deletedAt && (isWeekly(h) || h.days.indexOf(wd) !== -1) && (!h.archivedAt || logicalDayOfTs(h.archivedAt) > date);
         }).sort(byOrder);
       }
       function isSkipped(date, hid) { var e = peekDay(date).h[hid]; return Boolean(e && e.skip && !e.done); }
@@ -1172,9 +1362,27 @@
         var d = peekDay(date);
         return habitsForDate(date).filter(function (h) {
           var e = d.h[h.id];
+          if (isWeekly(h)) return Boolean(e && e.done);   // 每週 N 次：沒做的日子不算沒做到
           if (e && e.skip && !e.done) return false;
           return !h.createdAt || logicalDayOfTs(h.createdAt) <= date || (e && e.done);
         });
+      }
+      // v1.3：每週 N 次的習慣
+      function isWeekly(h) { return Boolean(h && h.freq === "week"); }
+      function weekDoneCount(h, date) {
+        var ws = weekStart(date), n = 0;
+        for (var i = 0; i < 7; i++) if (isHabitDone(shiftDate(ws, i), h.id)) n++;
+        return n;
+      }
+      function weekMet(h, ws) { return weekDoneCount(h, ws) >= h.perWeek; }
+      function habitStartDate(h) {
+        var created = h.createdAt ? logicalDayOfTs(h.createdAt) : "";
+        var keys = Object.keys(state.days).filter(function (k) { return state.days[k].h[h.id]; }).sort();
+        return keys.length && (!created || keys[0] < created) ? keys[0] : created;
+      }
+      function freqLabel(h) {
+        if (isWeekly(h)) return "每週 " + h.perWeek + " 次（哪天都可以）";
+        return h.days.length === 7 ? "每天" : (h.days.length ? "週" + h.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子");
       }
       function isTimerRunning() { return Boolean(state.timer.pid && state.timer.start); }
       function timerElapsedMs() { return isTimerRunning() ? Math.max(0, Date.now() - state.timer.start) : 0; }
@@ -1271,6 +1479,12 @@
         return 91;
       }
       function habitStreak(h, date) {
+        if (isWeekly(h)) {   // 以週計算：本週還沒達標不算中斷
+          var ws = weekStart(date), c = 0;
+          if (!weekMet(h, ws) && ws >= weekStart(logicalToday())) ws = shiftDate(ws, -7);
+          for (var j = 0; j < 260 && weekMet(h, ws); j++) { c++; ws = shiftDate(ws, -7); }
+          return c;
+        }
         var today = logicalToday(), cur = date, count = 0;
         var isSched = function (d) { return h.days.indexOf(weekdayOf(d)) !== -1; };
         var isDone = function (d) { var e = peekDay(d).h[h.id]; return Boolean(e && e.done); };
@@ -1324,6 +1538,7 @@
         renderRepoUsage();
         renderBadgeSettings();
         updateBadge();
+        applyTheme();
         if (currentView === "stats") renderStats();
       }
       function renderDateBar() {
@@ -1353,7 +1568,7 @@
         var html = "";
 
         if (!liveProjects().length && !liveHabits().length) {
-          html += '<div class="card"><div class="empty"><div class="big">🌱</div><div style="font-weight:800;color:var(--text);margin-bottom:4px;">歡迎使用日日推進</div>' +
+          html += '<div class="card"><div class="empty"><div class="big">🌱</div><div style="font-weight:800;color:var(--text);margin-bottom:4px;">歡迎使用日日精進</div>' +
             '先新增你想推進的重要計畫（最多 ' + MAX_PROJECTS + ' 個）和想養成的習慣（最多 ' + MAX_HABITS + ' 個）。</div>' +
             '<div class="btn-row" style="margin:0;"><button type="button" class="btn btn-primary" data-action="open-item" data-kind="project">＋ 新增計畫</button>' +
             '<button type="button" class="btn btn-soft" data-action="open-item" data-kind="habit">＋ 新增習慣</button></div>' +
@@ -1421,7 +1636,7 @@
             var e = d.p[p.id];
             var running = isTimerRunning() && state.timer.pid === p.id && state.timer.date === date;
             var val = running ? '<span class="live-time" data-live="timer-short">計時中</span>' :
-              (e && e.min > 0 ? fmtDur(e.min) : (e && e.adv ? '<span class="badge badge-green">✓ 有推進</span>' : '<span style="color:#cbd5e1;">—</span>'));
+              (e && e.min > 0 ? fmtDur(e.min) : (e && e.adv ? '<span class="badge badge-green">✓ 有推進</span>' : '<span style="color:var(--c-off);">—</span>'));
             html += '<div class="sum-row" data-action="open-entry" data-id="' + p.id + '" style="cursor:pointer;"><span class="dot" style="background:' + p.color + ';"></span>' +
               '<span class="nm">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</span><span class="val">' + val + '</span></div>';
           });
@@ -1449,7 +1664,8 @@
           hlist.forEach(function (h) {
             var done = d.h[h.id] && d.h[h.id].done, sk = isSkipped(date, h.id);
             html += '<button type="button" class="h-chip' + (done ? " done" : (sk ? " skip" : "")) + '" data-action="toggle-habit" data-id="' + h.id + '">' +
-              (done ? "✓ " : (sk ? "💤 " : "")) + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</button>';
+              (done ? "✓ " : (sk ? "💤 " : "")) + escHtml((h.emoji ? h.emoji + " " : "") + h.name) +
+              (isWeekly(h) ? ' <small class="wk-count">' + weekDoneCount(h, date) + '/' + h.perWeek + '</small>' : "") + '</button>';
           });
           html += '</div></div>';
         }
@@ -1557,11 +1773,14 @@
               '<span class="ht-check">' + (isDone ? "✓" : (sk ? "💤" : "")) + '</span>' +
               '<span class="ht-emoji">' + escHtml(h.emoji || "◻️") + '</span>' +
               '<span class="ht-name">' + escHtml(h.name) + '</span>' +
-              '<span class="ht-streak">' + (sk ? "休息日（豁免）" : (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;")) + '</span></button>';
+              '<span class="ht-streak">' + (isWeekly(h)
+                ? "本週 " + weekDoneCount(h, date) + " / " + h.perWeek + " 次" + (weekMet(h, weekStart(date)) ? " ✓" : "") + (streak > 0 ? " · 🔥 " + streak + " 週" : "")
+                : (sk ? "休息日（豁免）" : (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;"))) + '</span></button>';
           });
           html += '</div>';
-          var allSkipped = list.every(function (h) { return isSkipped(date, h.id) || isHabitDone(date, h.id); }) && skipN > 0;
-          html += '<div class="btn-row" style="margin:12px 0 0;">' +
+          var dailyList = list.filter(function (h) { return !isWeekly(h); });
+          var allSkipped = dailyList.every(function (h) { return isSkipped(date, h.id) || isHabitDone(date, h.id); }) && skipN > 0;
+          if (dailyList.length) html += '<div class="btn-row" style="margin:12px 0 0;">' +
             (habitSkipMode ? "" : '<button type="button" class="btn btn-sm btn-soft" data-action="skip-mode">💤 標記休息</button>') +
             '<button type="button" class="btn btn-sm" data-action="skip-all" data-on="' + (allSkipped ? "0" : "1") + '">' + (allSkipped ? "↩️ 取消整天休息" : "🛌 整天休息（全部豁免）") + '</button></div>';
         }
@@ -1574,7 +1793,7 @@
       function manageRows(kind, list, archived) {
         if (!list.length) return archived ? "" : '<div class="meta" style="padding:6px 0;">尚未新增。</div>';
         return list.map(function (x, i) {
-          var sub = kind === "project" ? goalLabel(x) : (x.days.length === 7 ? "每天" : (x.days.length ? "週" + x.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子"));
+          var sub = kind === "project" ? goalLabel(x) : freqLabel(x);
           var dot = kind === "project" ? '<span class="dot" style="width:12px;height:12px;border-radius:50%;flex-shrink:0;background:' + x.color + ';"></span>' : "";
           var btns = archived
             ? '<button type="button" class="btn btn-xs btn-soft" data-action="restore-item" data-kind="' + kind + '" data-id="' + x.id + '">還原</button>' +
@@ -1638,6 +1857,11 @@
       function fmtHours(min) { return min < 60 ? Math.round(min) + "<small>分</small>" : (min / 60).toFixed(1) + "<small>小時</small>"; }
       function fmtHM(min) { min = Math.round(min); min = ((min % 1440) + 1440) % 1440; return pad2(Math.floor(min / 60)) + ":" + pad2(min % 60); }
       function attr(s) { return escHtml(s).replace(/\n/g, "&#10;"); }
+      function niceCeil(v) {
+        if (!(v > 0)) return 5;
+        var mag = Math.pow(10, Math.floor(Math.log10(v))), f = v / mag;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+      }
       function niceMax(v) {
         var steps = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
         for (var i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i];
@@ -1696,31 +1920,31 @@
         var k = labelEvery(n);
         var s = '<svg width="' + width + '" height="' + H + '" viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="每日投入比例趨勢">';
         [0, maxV / 2, maxV].forEach(function (v) {
-          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? "#cbd5e1" : "#eef2f6") + '" stroke-width="1"/>' +
-            '<text x="' + (pl - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end" font-size="10" fill="#64748b">' + (v % 1 ? v.toFixed(1) : v) + '%</text>';
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="' + (v === 0 ? "ch-base" : "ch-grid") + '"/>' +
+            '<text x="' + (pl - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end" class="ch-lbl">' + (v % 1 ? v.toFixed(1) : v) + '%</text>';
         });
         rows.forEach(function (r, i) {
           var x0 = pl + slot * i, cx = x0 + slot / 2;
           if (r.pct != null && r.pct > 0) {
             var top = y(Math.min(r.pct, maxV)), h = pt + ih - top;
-            s += '<path d="' + roundedTopPath(cx - bw / 2, top, bw, h, bw >= 8 ? 4 : 1) + '" fill="' + (r.complete ? "#6366f1" : "#a5b4fc") + '"/>';
+            s += '<path d="' + roundedTopPath(cx - bw / 2, top, bw, h, bw >= 8 ? 4 : 1) + '" style="fill:' + (r.complete ? "var(--c-bar)" : "var(--c-bar-live)") + '"/>';
           }
           if ((n - 1 - i) % k === 0) {
-            s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#64748b">' + formatDateShort(r.date) + '</text>';
+            s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" class="ch-lbl">' + formatDateShort(r.date) + '</text>';
           }
           var tip = formatDateZh(r.date) + "\n" + (r.pct == null ? "沒有起床或就寢時間，無法計算" :
             "投入比例 " + fmtPct(r.pct) + (r.complete ? "" : "（到目前為止）") + "\n計畫 " + fmtDur(r.st.projMin) + " ／ 清醒 " + fmtDur(r.st.awake));
           s += '<rect x="' + x0 + '" y="' + pt + '" width="' + slot + '" height="' + (ih + pb) + '" fill="transparent" data-tip="' + attr(tip) + '"/>';
         });
         if (goal && goal <= maxV) {
-          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>' +
-            '<text x="' + (pl + iw) + '" y="' + (y(goal) - 5) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#334155" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">目標 ' + goal + '%</text>';
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" style="stroke:var(--c-goal)" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>' +
+            '<text x="' + (pl + iw) + '" y="' + (y(goal) - 5) + '" text-anchor="end" font-size="10.5" font-weight="700" style="fill:var(--c-goal);stroke:var(--card)" stroke-width="3" paint-order="stroke" pointer-events="none">目標 ' + goal + '%</text>';
         }
         if (avg != null) {
           var ya = y(Math.min(avg, maxV));
           var labelY = goal && Math.abs(y(goal) - ya) < 14 ? ya + 13 : ya - 5;
-          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + ya + '" y2="' + ya + '" stroke="#312e81" stroke-width="2" pointer-events="none"/>' +
-            '<text x="' + (pl + 4) + '" y="' + labelY + '" font-size="10.5" font-weight="700" fill="#312e81" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">平均 ' + fmtPct(avg) + '</text>';
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + ya + '" y2="' + ya + '" style="stroke:var(--c-avg)" stroke-width="2" pointer-events="none"/>' +
+            '<text x="' + (pl + 4) + '" y="' + labelY + '" font-size="10.5" font-weight="700" style="fill:var(--c-avg);stroke:var(--card)" stroke-width="3" paint-order="stroke" pointer-events="none">平均 ' + fmtPct(avg) + '</text>';
         }
         return s + '</svg>';
       }
@@ -1737,18 +1961,18 @@
         var step = hi - lo > 720 ? 180 : 120;
         var s = '<svg width="' + width + '" height="' + H + '" viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="每日起床到就寢的時段">';
         for (var t = Math.ceil(lo / step) * step; t <= hi; t += step) {
-          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#eef2f6"/>' +
-            '<text x="' + (pl - 6) + '" y="' + (y(t) + 3.5) + '" text-anchor="end" font-size="10" fill="#64748b">' + fmtHM(t) + '</text>';
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(t) + '" y2="' + y(t) + '" class="ch-grid"/>' +
+            '<text x="' + (pl - 6) + '" y="' + (y(t) + 3.5) + '" text-anchor="end" class="ch-lbl">' + fmtHM(t) + '</text>';
         }
         rows.forEach(function (r, i) {
           var x0 = pl + slot * i, cx = x0 + slot / 2;
           if (r.wake != null && r.sleep != null) {
             var y1 = y(r.wake), y2 = y(r.sleep);
-            s += '<rect x="' + (cx - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(2, y2 - y1) + '" rx="' + Math.min(4, bw / 2) + '" fill="' + (r.sleepLive ? "#c7d2fe" : "#818cf8") + '"/>';
+            s += '<rect x="' + (cx - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(2, y2 - y1) + '" rx="' + Math.min(4, bw / 2) + '" style="fill:' + (r.sleepLive ? "var(--c-range-live)" : "var(--c-range)") + '"/>';
           } else if (r.wake != null || r.sleep != null) {
-            s += '<circle cx="' + cx + '" cy="' + y(r.wake != null ? r.wake : r.sleep) + '" r="' + Math.max(3, Math.min(5, bw / 2)) + '" fill="#4f46e5" stroke="#fff" stroke-width="2"/>';
+            s += '<circle cx="' + cx + '" cy="' + y(r.wake != null ? r.wake : r.sleep) + '" r="' + Math.max(3, Math.min(5, bw / 2)) + '" style="fill:var(--c-dot);stroke:var(--card)" stroke-width="2"/>';
           }
-          if ((n - 1 - i) % k === 0) s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#64748b">' + formatDateShort(r.date) + '</text>';
+          if ((n - 1 - i) % k === 0) s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" class="ch-lbl">' + formatDateShort(r.date) + '</text>';
           var d = peekDay(r.date);
           var tip = formatDateZh(r.date) + "\n起床 " + (d.wake.t || "—") + " ／ 就寢 " + (d.sleep.t || (r.sleepLive ? "（還沒睡）" : "—")) +
             (r.st.awake != null ? "\n清醒 " + fmtDur(r.st.awake) + (r.st.awakeLive ? "（到目前為止）" : "") : "");
@@ -1757,7 +1981,65 @@
         return s + '</svg>';
       }
 
+      function hourBuckets(rows) {
+        var b = []; for (var i = 0; i < 24; i++) b.push(0);
+        var days = 0;
+        rows.forEach(function (r) {
+          var d = peekDay(r.date), any = false;
+          Object.keys(d.p).forEach(function (pid) {
+            (d.p[pid].segs || []).forEach(function (x) {
+              any = true;
+              for (var t = x.s; t < x.e;) {
+                var dt = new Date(t), next = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), dt.getHours() + 1).getTime();
+                var end = Math.min(next, x.e);
+                b[dt.getHours()] += (end - t) / 60000;
+                t = end;
+              }
+            });
+          });
+          if (any) days++;
+        });
+        return { b: b, days: days };
+      }
+      function hourChartHtml(rows, width) {
+        var hb = hourBuckets(rows), b = hb.b, total = b.reduce(function (t, v) { return t + v; }, 0);
+        if (total < 1) return '<div class="empty">用 ▶ 計時器記錄後，這裡會顯示你一天中哪些時段最常推進計畫。</div>';
+        var bh = boundaryHour(), order = []; for (var i = 0; i < 24; i++) order.push((bh + i) % 24);
+        var best = 0, bestSum = -1;
+        for (var j = 0; j < 24; j++) { var sm = b[order[j]] + b[order[(j + 1) % 24]] + b[order[(j + 2) % 24]]; if (sm > bestSum) { bestSum = sm; best = j; } }
+        var H = 150, pl = 34, pr = 6, pt = 10, pb = 22, iw = Math.max(60, width - pl - pr), ih = H - pt - pb;
+        var avgB = b.map(function (v) { return hb.days ? v / hb.days : 0; });   // 有計時的日子平均每天幾分鐘
+        var maxV = niceCeil(Math.max.apply(null, avgB.concat([5])));
+        var y = function (v) { return pt + ih - v / maxV * ih; };
+        var slot = iw / 24, bw = Math.max(2, slot - 2);
+        var svg = '<svg width="' + width + '" height="' + H + '" viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="一天中各時段的投入分鐘數">';
+        [0, maxV / 2, maxV].forEach(function (v) {
+          svg += '<line class="' + (v === 0 ? "ch-base" : "ch-grid") + '" x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+            '<text class="ch-lbl" x="' + (pl - 5) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + (v % 1 ? v.toFixed(1) : v) + '</text>';
+        });
+        order.forEach(function (hr, i) {
+          var x0 = pl + slot * i, cx = x0 + slot / 2, v = avgB[hr];
+          var inBest = i >= best && i < best + 3;
+          if (v > 0) svg += '<path d="' + roundedTopPath(cx - bw / 2, y(v), bw, pt + ih - y(v), bw >= 8 ? 3 : 1) + '" class="' + (inBest ? "ch-bar-hi" : "ch-bar") + '"/>';
+          if (i % 3 === 0) svg += '<text class="ch-lbl" x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + hr + '時</text>';
+          var tip = pad2(hr) + ":00–" + pad2((hr + 1) % 24) + ":00\n平均每天 " + fmtDur(v) + "\n期間合計 " + fmtDur(b[hr]) + "（有計時的 " + hb.days + " 天）";
+          svg += '<rect x="' + x0 + '" y="' + pt + '" width="' + slot + '" height="' + (ih + pb) + '" fill="transparent" data-tip="' + attr(tip) + '"/>';
+        });
+        svg += '</svg>';
+        var h0 = order[best], h3 = (order[best] + 3) % 24;
+        return '<div class="meta" style="margin-bottom:6px;">最常推進的 3 小時：<strong style="color:var(--primary-dark);">' + pad2(h0) + ':00–' + pad2(h3) + ':00</strong>（佔計時的 ' + Math.round(bestSum / total * 100) + '%）</div>' +
+          '<div class="chart">' + svg + '</div>' +
+          '<div class="chart-legend"><span><i class="lg-bar" style="background:var(--ch-bar-hi);"></i>最常推進的時段</span><span><i class="lg-bar" style="background:var(--ch-bar);"></i>其他時段</span><span>單位：有計時的日子平均每天幾分鐘</span></div>';
+      }
       function bestStreak(h) {
+        if (isWeekly(h)) {
+          var st0 = habitStartDate(h); if (!st0) return 0;
+          var cw = weekStart(logicalToday()), b = 0, c = 0;
+          for (var w = weekStart(st0), g = 0; w <= cw && g < 600; w = shiftDate(w, 7), g++) {
+            if (weekMet(h, w)) { c++; if (c > b) b = c; } else if (w !== cw) c = 0;
+          }
+          return b;
+        }
         var created = h.createdAt ? logicalDayOfTs(h.createdAt) : "";
         var keys = Object.keys(state.days).filter(function (k) { return state.days[k].h[h.id]; }).sort();
         var start = keys.length && (!created || keys[0] < created) ? keys[0] : created;
@@ -1796,9 +2078,9 @@
           html += '<button type="button" class="cal-cell ' + cls + '" data-action="cal-pick" data-target="' + target + '" data-date="' + date + '" aria-label="' + attr(tip.replace(/\n/g, "，")) + '">' +
             '<span class="cd">' + dd + '</span><span class="cr">' + (st.ratio == null ? "" : Math.round(st.ratio * 100) + "%") + '</span></button>';
         }
-        html += '</div><div class="heat-legend">習慣完成率　0%<span class="sw" style="background:#f1f5f9;"></span>' +
-          '<span class="sw" style="background:#dcfce7;"></span><span class="sw" style="background:#bbf7d0;"></span><span class="sw" style="background:#86efac;"></span>' +
-          '<span class="sw" style="background:#4ade80;"></span><span class="sw" style="background:#15803d;"></span>100%</div>' +
+        html += '</div><div class="heat-legend">習慣完成率　0%<span class="sw" style="background:var(--heat0);"></span>' +
+          '<span class="sw" style="background:var(--heat1);"></span><span class="sw" style="background:var(--heat2);"></span><span class="sw" style="background:var(--heat3);"></span>' +
+          '<span class="sw" style="background:var(--heat4);"></span><span class="sw" style="background:var(--heat5);"></span>100%</div>' +
           '<div class="meta" style="margin-top:3px;">格子裡的數字是當天的投入比例，白色表示那天沒有排定習慣。</div>';
         return html;
       }
@@ -1881,10 +2163,24 @@
         html += '</div>';
 
         // 習慣
-        var hl = state.habits.filter(function (h) { return !h.deletedAt && rows.some(function (r) { return habitsForDate(r.date).indexOf(h) !== -1; }); }).sort(byOrder);
+        var hl = state.habits.filter(function (h) {
+          var st0 = habitStartDate(h);
+          return !h.deletedAt && (!st0 || st0 <= we) && rows.some(function (r) { return habitsForDate(r.date).indexOf(h) !== -1; });
+        }).sort(byOrder);
         html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">一 二 三 四 五 六 日</span></div>';
         if (!hl.length) html += '<div class="empty">這週沒有排定的習慣。</div>';
         hl.forEach(function (h) {
+          if (isWeekly(h)) {
+            var wd = weekDoneCount(h, ws), met = wd >= h.perWeek, wcells = [];
+            for (var q = 0; q < 7; q++) {
+              var qd = shiftDate(ws, q), qdone = isHabitDone(qd, h.id), qf = qd > today;
+              wcells.push('<span class="' + (qdone ? "done" : (qf ? "na" : "wk")) + '" data-tip="' + attr(formatDateZh(qd) + "\n" + h.name + "：" + (qdone ? "✓ 做到了" : (qf ? "還沒到" : "這天沒做（每週 " + h.perWeek + " 次）"))) + '"></span>');
+            }
+            html += '<div class="dist-row"><div class="dist-head"><span class="nm">' + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</span>' +
+              '<span class="val">' + wd + ' / ' + h.perWeek + ' 次 ' + (met ? '<span class="badge badge-green">✓ 達標</span>' : (isCur ? '<span class="badge badge-indigo">進行中</span>' : '<span class="badge badge-amber">未達標</span>')) + '</span></div>' +
+              '<div class="hab-strip week" style="grid-template-columns:repeat(7,1fr);">' + wcells.join("") + '</div></div>';
+            return;
+          }
           var done = 0, tot = 0, skip = 0;
           var cells = [];
           for (var i = 0; i < 7; i++) {
@@ -1920,15 +2216,20 @@
         });
         html += '<div class="meta" style="margin-top:4px;">點日期可以查看或補記那一天。</div></div>';
 
-        // 每日備註
-        var notes = rows.filter(function (r) { return peekDay(r.date).note.v.trim(); });
-        if (notes.length) {
-          html += '<div class="card"><div class="card-title"><span>📝 這週的備註</span></div>';
-          notes.forEach(function (r) {
-            html += '<div class="note-row"><span class="nd">' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</span><span class="nt">' + escHtml(peekDay(r.date).note.v) + '</span></div>';
+        // 每日備註與計時筆記
+        var noteHtml = "";
+        rows.forEach(function (r) {
+          var dd = peekDay(r.date), label = formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)];
+          if (dd.note.v.trim()) noteHtml += '<div class="note-row"><span class="nd">' + label + '</span><span class="nt">' + escHtml(dd.note.v) + '</span></div>';
+          Object.keys(dd.p).forEach(function (pid) {
+            var pp = findProject(pid); if (!pp || pp.deletedAt) return;
+            var e = dd.p[pid], bits = [];
+            if (e.note) bits.push(escHtml(e.note));
+            (e.segs || []).forEach(function (x) { if (x.n) bits.push(hmOf(x.s) + " " + escHtml(x.n)); });
+            if (bits.length) noteHtml += '<div class="note-row"><span class="nd">' + label + '</span><span class="nt"><span class="dot" style="background:' + pp.color + ';"></span><b>' + escHtml(pp.name) + '</b>：' + bits.join("；") + '</span></div>';
           });
-          html += '</div>';
-        }
+        });
+        if (noteHtml) html += '<div class="card"><div class="card-title"><span>📝 這週的備註與筆記</span></div>' + noteHtml + '</div>';
         return html + reflectionHtml(ws);
       }
       function reflectionHtml(ws) {
@@ -1967,8 +2268,8 @@
         // 投入比例趨勢
         html += '<div class="card"><div class="card-title"><span>📊 投入比例趨勢</span><span class="meta">點長條看明細</span></div>' +
           '<div class="chart">' + trendSvg(rows, width) + '</div>' +
-          '<div class="chart-legend"><span><i class="lg-bar" style="background:#6366f1;"></i>每日投入比例</span>' +
-          '<span><i class="lg-bar" style="background:#a5b4fc;"></i>今天（到目前為止）</span>' +
+          '<div class="chart-legend"><span><i class="lg-bar" style="background:var(--c-bar);"></i>每日投入比例</span>' +
+          '<span><i class="lg-bar" style="background:var(--c-bar-live);"></i>今天（到目前為止）</span>' +
           (cur.avgPct != null ? '<span><i class="lg-line"></i>平均</span>' : "") +
           (goal ? '<span><i class="lg-dash"></i>目標</span>' : "") + '</div>' +
           '<div class="meta" style="margin-top:6px;">平均只計算有起床和就寢時間的完整日子。</div></div>';
@@ -1995,12 +2296,29 @@
         });
         html += '</div>';
 
+        // v1.3：投入時段分布（只計算計時器的分段）
+        html += '<div class="card"><div class="card-title"><span>⏰ 投入時段分布</span><span class="meta">只計算用計時器記錄的時間</span></div>' + hourChartHtml(rows, width) + '</div>';
+
         // 習慣
         var hl = liveHabits();
         html += '<div class="card"><div class="card-title"><span>✅ 習慣完成狀況</span><span class="meta">🔥 目前連續 ｜ 最佳紀錄</span></div>';
         if (!hl.length) html += '<div class="empty">還沒有習慣。</div>';
         var stripDays = rows.slice(-Math.min(n, 30));
         hl.forEach(function (h) {
+          if (isWeekly(h)) {
+            var cw = weekStart(today), st0 = habitStartDate(h), fin = 0, metN = 0;
+            for (var w = weekStart(rows[0].date); w < cw; w = shiftDate(w, 7)) {
+              if (!st0 || shiftDate(w, 6) < st0) continue;
+              fin++; if (weekMet(h, w)) metN++;
+            }
+            html += '<div class="dist-row"><div class="dist-head"><span class="nm">' + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + ' <span class="badge badge-slate">每週 ' + h.perWeek + ' 次</span></span>' +
+              '<span class="val">' + (fin ? "達標 " + metN + "/" + fin + " 週 · " : "") + "本週 " + weekDoneCount(h, today) + "/" + h.perWeek + " · 🔥 " + habitStreak(h, today) + " ｜ " + bestStreak(h) + " 週</span></div>" +
+              '<div class="hab-strip" style="grid-template-columns:repeat(' + stripDays.length + ',1fr);">' + stripDays.map(function (r) {
+                var dn = isHabitDone(r.date, h.id);
+                return '<span class="' + (dn ? "done" : "wk") + '" data-tip="' + attr(formatDateZh(r.date) + "\n" + h.name + "：" + (dn ? "✓ 做到了" : "這天沒做（每週 " + h.perWeek + " 次，不用天天做）")) + '"></span>';
+              }).join("") + '</div></div>';
+            return;
+          }
           var done = 0, tot = 0;
           rows.forEach(function (r) {
             if (countedHabits(r.date).indexOf(h) === -1) return;
@@ -2017,8 +2335,8 @@
               return '<span class="' + cls + '" data-tip="' + attr(tip) + '"></span>';
             }).join("") + '</div></div>';
         });
-        if (hl.length) html += '<div class="chart-legend"><span><i class="lg-bar" style="background:#16a34a;"></i>做到</span><span><i class="lg-bar" style="background:#e2e8f0;"></i>沒做到</span>' +
-          '<span><i class="lg-bar lg-skip"></i>休息日</span><span><i class="lg-bar" style="border:1px dashed #cbd5e1;"></i>不用做</span>' + (n > 30 ? '<span>長條只顯示最近 30 天</span>' : "") + '</div>';
+        if (hl.length) html += '<div class="chart-legend"><span><i class="lg-bar" style="background:var(--c-done);"></i>做到</span><span><i class="lg-bar" style="background:var(--c-miss);"></i>沒做到</span>' +
+          '<span><i class="lg-bar lg-skip"></i>休息日</span><span><i class="lg-bar" style="border:1px dashed var(--c-off);"></i>不用做</span>' + (n > 30 ? '<span>長條只顯示最近 30 天</span>' : "") + '</div>';
         html += '</div>';
 
         // 作息
@@ -2069,16 +2387,18 @@
         var d = dayOf(activeDate);
         d[field] = { t: t, u: stamp() };
       }
-      function addMinutes(date, pid, mins) {
+      function addMinutes(date, pid, mins, seg) {
         var d = dayOf(date);
-        var e = d.p[pid] || { adv: false, min: 0, note: "", u: 0 };
-        d.p[pid] = { adv: true, min: clamp(e.min + mins, 0, 1440), note: e.note, u: stamp() };
+        var e = d.p[pid] || { adv: false, min: 0, note: "", segs: [], u: 0 };
+        var segs = (e.segs || []).slice();
+        if (seg) segs.push(seg);
+        d.p[pid] = { adv: true, min: clamp(e.min + mins, 0, 1440), note: e.note, segs: normSegs(segs), u: stamp() };
       }
       function stopTimerInternal() {
-        var t = state.timer;
+        var t = state.timer, end = Date.now();
         var mins = Math.round(timerElapsedMs() / 60000);
-        var info = { pid: t.pid, date: t.date, mins: mins };
-        if (mins >= 1 && findProject(t.pid)) addMinutes(t.date, t.pid, mins);
+        var info = { pid: t.pid, date: t.date, mins: mins, s: t.start, e: end };
+        if (mins >= 1 && findProject(t.pid)) addMinutes(t.date, t.pid, mins, { s: t.start, e: end, n: "" });
         state.timer = { pid: "", start: 0, date: "", u: stamp() };
         return info;
       }
@@ -2098,11 +2418,42 @@
         if (!isTimerRunning()) return;
         var info = stopTimerInternal();
         var p = findProject(info.pid);
-        await commit(info.mins >= 1 ? "■ " + (p ? p.name : "計畫") + " 記錄 " + fmtDur(info.mins) : "■ 已停止（不到 1 分鐘，不記錄）");
-        if (info.mins > LONG_TIMER_MIN && p) {
-          openEntry(info.date, info.pid);
-          showToast("計時超過 " + (LONG_TIMER_MIN / 60) + " 小時，如果忘了停止，請在這裡修正");
+        await commit(info.mins >= 1 ? null : "■ 已停止（不到 1 分鐘，不記錄）");
+        if (info.mins >= 1 && p) openStopNote(info, p);
+      }
+      // v1.3：停止計時後補一句筆記（可略過）；超過 4 小時時順便確認分鐘數
+      var stopCtx = null;
+      function hmOf(ts) { var d = new Date(ts); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+      function openStopNote(info, p) {
+        stopCtx = info;
+        setText("stop-title", "■ " + (p.emoji ? p.emoji + " " : "") + p.name + " 記錄 " + fmtDur(info.mins));
+        setText("stop-range", formatDateZh(info.date) + "　" + hmOf(info.s) + "–" + hmOf(info.e));
+        $id("stop-note").value = "";
+        var long = info.mins > LONG_TIMER_MIN;
+        $id("stop-long").style.display = long ? "" : "none";
+        $id("stop-min").value = String(info.mins);
+        openModal("modal-stop");
+        setTimeout(function () { if (!long) $id("stop-note").focus(); }, 200);
+      }
+      async function saveStopNote() {
+        var c = stopCtx; stopCtx = null;
+        closeModal("modal-stop");
+        if (!c) return;
+        var note = $id("stop-note").value.trim().slice(0, 100);
+        var newMin = clamp(parseInt($id("stop-min").value, 10) || 0, 0, 1440);
+        var d = dayOf(c.date), e = d.p[c.pid];
+        if (!e) return;
+        var segs = (e.segs || []).map(function (x) { return { s: x.s, e: x.e, n: x.n }; });
+        var sg = segs.filter(function (x) { return x.s === c.s; })[0];
+        var changedMin = c.mins > LONG_TIMER_MIN && newMin !== c.mins;
+        if (!note && !changedMin) { showToast("■ 已記錄 " + fmtDur(c.mins)); return; }
+        var min = e.min;
+        if (sg) {
+          if (note) sg.n = note;
+          if (changedMin) { min = clamp(e.min + newMin - c.mins, 0, 1440); sg.e = sg.s + Math.max(1, newMin) * 60000; if (!newMin) segs.splice(segs.indexOf(sg), 1); }
         }
+        d.p[c.pid] = { adv: e.adv || min > 0, min: min, note: e.note, segs: normSegs(segs), u: stamp() };
+        await commit(changedMin ? "✓ 已改成 " + fmtDur(newMin) : "✓ 已記下這段做了什麼");
       }
       function openEntry(date, pid) {
         var p = findProject(pid); if (!p) return;
@@ -2113,7 +2464,22 @@
         $id("entry-min").value = e.min ? String(e.min) : "";
         $id("entry-adv").checked = entryHasProgress(e);
         $id("entry-note").value = e.note || "";
+        entryCtx.segs = (e.segs || []).map(function (x) { return { s: x.s, e: x.e, n: x.n }; });
+        renderEntrySegs();
         openModal("modal-entry");
+      }
+      function segMin(x) { return Math.max(1, Math.round((x.e - x.s) / 60000)); }
+      function renderEntrySegs() {
+        var box = $id("entry-segs"); if (!box || !entryCtx) return;
+        var segs = entryCtx.segs || [];
+        if (!segs.length) { box.innerHTML = ""; return; }
+        var timed = segs.reduce(function (t, x) { return t + segMin(x); }, 0);
+        var cur = parseInt($id("entry-min").value, 10) || 0;
+        box.innerHTML = '<div class="field-label">⏱️ 計時紀錄</div>' + segs.map(function (x, i) {
+          return '<div class="seg-row"><span class="sr-time">' + hmOf(x.s) + '–' + hmOf(x.e) + '</span><span class="sr-min">' + fmtDur(segMin(x)) + '</span>' +
+            '<span class="sr-note">' + (x.n ? escHtml(x.n) : '<span class="meta">—</span>') + '</span>' +
+            '<button type="button" class="icon-btn sm" data-action="seg-del" data-i="' + i + '" aria-label="刪除這段">✕</button></div>';
+        }).join("") + '<div class="meta" style="margin-top:4px;">計時合計 ' + fmtDur(timed) + (cur > timed ? "，其餘 " + fmtDur(cur - timed) + " 為手動輸入" : "") + '。刪除某一段會同時扣掉它的分鐘數，按「儲存」後生效。</div>';
       }
       function openItem(kind, id) {
         var isP = kind === "project";
@@ -2131,7 +2497,9 @@
         $id("item-color-group").style.display = isP ? "" : "none";
         $id("item-goal-group").style.display = isP ? "" : "none";
         if (isP) { $id("item-goal-type").value = x ? x.goalType : ""; $id("item-goal").value = x && x.goal ? String(x.goal) : ""; syncGoalInput(); }
-        $id("item-days-group").style.display = isP ? "none" : "";
+        $id("item-freq-group").style.display = isP ? "none" : "";
+        if (isP) { $id("item-days-group").style.display = "none"; $id("item-perweek-group").style.display = "none"; }
+        else { $id("item-freq").value = x ? x.freq : "days"; $id("item-perweek").value = String(x && isWeekly(x) ? Math.min(6, x.perWeek) : 3); syncFreqUI(); }
         if (isP) {
           var used = liveProjects().map(function (p) { return p.color; });
           var col = x ? x.color : (PROJECT_COLORS.filter(function (c) { return used.indexOf(c) === -1; })[0] || PROJECT_COLORS[0]);
@@ -2147,6 +2515,12 @@
         }
         openModal("modal-item");
         if (!x) setTimeout(function () { $id("item-name").focus(); }, 150);
+      }
+      function syncFreqUI() {
+        var f = $id("item-freq").value;
+        $id("item-freq-seg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-freq") === f); });
+        $id("item-days-group").style.display = f === "week" ? "none" : "";
+        $id("item-perweek-group").style.display = f === "week" ? "" : "none";
       }
       function syncGoalInput() {
         var t = $id("item-goal-type").value, inp = $id("item-goal");
@@ -2164,11 +2538,15 @@
         var now = stamp();
         var list = isP ? state.projects : state.habits;
         var x = id ? list.filter(function (i) { return i.id === id; })[0] : null;
-        var days = [];
+        var days = [], freq = "days", perWeek = 3;
         if (!isP) {
-          $id("item-days").querySelectorAll("input:checked").forEach(function (c) { days.push(Number(c.value)); });
-          days = ALL_DAYS.filter(function (d) { return days.indexOf(d) !== -1; });
-          if (!days.length) { showToast("請至少選一天"); return; }
+          freq = $id("item-freq").value === "week" ? "week" : "days";
+          perWeek = clamp(parseInt($id("item-perweek").value, 10) || 3, 1, 6);
+          if (freq === "days") {
+            $id("item-days").querySelectorAll("input:checked").forEach(function (c) { days.push(Number(c.value)); });
+            days = ALL_DAYS.filter(function (d) { return days.indexOf(d) !== -1; });
+            if (!days.length) { showToast("請至少選一天"); return; }
+          } else days = x ? x.days : ALL_DAYS.slice();
         }
         var goalType = "", goal = 0;
         if (isP) {
@@ -2181,13 +2559,13 @@
         }
         if (x) {
           x.name = name; x.emoji = emoji; x.updatedAt = now;
-          if (isP) { x.color = $id("item-color").value; x.goalType = goalType; x.goal = goal; } else x.days = days;
+          if (isP) { x.color = $id("item-color").value; x.goalType = goalType; x.goal = goal; } else { x.days = days; x.freq = freq; x.perWeek = perWeek; }
         } else {
           var live = isP ? liveProjects() : liveHabits();
           if (live.length >= (isP ? MAX_PROJECTS : MAX_HABITS)) { showToast("已達上限"); return; }
           var maxOrder = list.reduce(function (m, i) { return Math.max(m, i.order); }, -1);
           var item = { id: uid(isP ? "p" : "h"), name: name, emoji: emoji, order: maxOrder + 1, createdAt: now, archivedAt: 0, updatedAt: now, deletedAt: 0 };
-          if (isP) { item.color = $id("item-color").value; item.goalType = goalType; item.goal = goal; } else item.days = days;
+          if (isP) { item.color = $id("item-color").value; item.goalType = goalType; item.goal = goal; } else { item.days = days; item.freq = freq; item.perWeek = perWeek; }
           list.push(isP ? normalizeProject(item, list.length) : normalizeHabit(item, list.length));
         }
         closeModal("modal-item");
@@ -2227,6 +2605,19 @@
         await commit("已刪除「" + x.name + "」");
       }
 
+      // ==================== v1.3：外觀 ====================
+      function themePref() { try { var t = localStorage.getItem(LS_THEME_KEY); return t === "light" || t === "dark" ? t : "auto"; } catch (e) { return "auto"; } }
+      function isDarkNow() {
+        var t = themePref();
+        return t === "dark" || (t === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+      function applyTheme() {
+        var t = themePref();
+        if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", "#1e1b4b");
+        document.querySelectorAll("#theme-seg button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-theme") === t); });
+      }
+
       // ==================== v1.2：主畫面圖示徽章 ====================
       function badgeEnabled() { try { return localStorage.getItem(LS_BADGE_KEY) !== "0"; } catch (e) { return true; } }
       function badgeSupported() { return typeof navigator.setAppBadge === "function"; }
@@ -2234,7 +2625,9 @@
       function isAppleMobile() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
       function pendingHabitCount() {
         var today = logicalToday();
-        return countedHabits(today).filter(function (h) { return !isHabitDone(today, h.id); }).length;
+        var daily = countedHabits(today).filter(function (h) { return !isWeekly(h) && !isHabitDone(today, h.id); }).length;
+        var weekly = habitsForDate(today).filter(function (h) { return isWeekly(h) && !isHabitDone(today, h.id) && !weekMet(h, weekStart(today)); }).length;
+        return daily + weekly;
       }
       function updateBadge() {
         if (!badgeSupported() || !appReady) return;
@@ -2250,10 +2643,10 @@
         cb.checked = badgeEnabled();
         var perm = typeof Notification !== "undefined" ? Notification.permission : "n/a";
         var txt, ok = false, showBtn = false;
-        if (!badgeSupported()) txt = isAppleMobile() && !isStandalone() ? "請從主畫面的「日日推進」圖示開啟 App，才能使用徽章。" : "這個瀏覽器不支援圖示徽章（iPhone / iPad 需要 iOS 16.4 以上，並從主畫面開啟）。";
+        if (!badgeSupported()) txt = isAppleMobile() && !isStandalone() ? "請從主畫面的「日日精進」圖示開啟 App，才能使用徽章。" : "這個瀏覽器不支援圖示徽章（iPhone / iPad 需要 iOS 16.4 以上，並從主畫面開啟）。";
         else if (!cb.checked) txt = "已關閉。";
         else if (perm === "granted" || perm === "n/a") { ok = true; txt = "✓ 已啟用：目前顯示 " + pendingHabitCount() + "（今天還沒完成的習慣）"; }
-        else if (perm === "denied") txt = "通知權限被拒絕，徽章無法顯示。請到 iPhone / iPad 的「設定 → 通知 → 日日推進」開啟「允許通知」和「標記」。";
+        else if (perm === "denied") txt = "通知權限被拒絕，徽章無法顯示。請到 iPhone / iPad 的「設定 → 通知 → 日日精進」開啟「允許通知」和「標記」。";
         else { txt = "還需要允許通知權限，徽章才會出現。"; showBtn = true; }
         st.textContent = txt;
         st.className = "badge-status" + (ok ? " ok" : "");
@@ -2614,7 +3007,7 @@
           var od = O.days[date] || emptyDay(), cd = C.days[date] || emptyDay(), m = emptyDay();
           m.wake = { t: od.wake.t, u: T }; m.sleep = { t: od.sleep.t, u: T }; m.note = { v: od.note.v, u: T };
           var pids = {}; Object.keys(od.p).concat(Object.keys(cd.p)).forEach(function (k) { pids[k] = true; });
-          Object.keys(pids).forEach(function (k) { var e = od.p[k]; m.p[k] = e ? { adv: e.adv, min: e.min, note: e.note, u: T } : { adv: false, min: 0, note: "", u: T }; });
+          Object.keys(pids).forEach(function (k) { var e = od.p[k]; m.p[k] = e ? { adv: e.adv, min: e.min, note: e.note, segs: clone(e.segs), u: T } : { adv: false, min: 0, note: "", segs: [], u: T }; });
           var hids = {}; Object.keys(od.h).concat(Object.keys(cd.h)).forEach(function (k) { hids[k] = true; });
           Object.keys(hids).forEach(function (k) { var e = od.h[k]; m.h[k] = e ? { done: e.done, skip: e.skip, u: T } : { done: false, skip: false, u: T }; });
           out.days[date] = m;
@@ -2674,7 +3067,7 @@
       function decodePairingCode(raw) {
         var m = String(raw || "").match(new RegExp(PAIRING_PREFIX + ":([A-Za-z0-9\\-_]+)"));
         if (!m) {
-          if (/SS2:/.test(String(raw))) throw new Error("這是穩糖生活的配對碼，請到日日推進的設定頁複製 DP1 開頭的配對碼");
+          if (/SS2:/.test(String(raw))) throw new Error("這是穩糖生活的配對碼，請到日日精進的設定頁複製 DP1 開頭的配對碼");
           throw new Error("找不到 " + PAIRING_PREFIX + ": 開頭的配對碼");
         }
         var o = JSON.parse(new TextDecoder("utf-8").decode(fromB64(m[1])));
@@ -2826,6 +3219,7 @@
             st.ratio == null || st.awakeLive ? "" : (st.ratio * 100).toFixed(1), st.advanced, st.habitsDone, st.habitsTotal]
             .concat(projs.map(function (p) { var e = d.p[p.id]; return e ? e.min : ""; }))
             .concat(habits.map(function (h) {
+              if (isWeekly(h)) return d.h[h.id] && d.h[h.id].done ? 1 : "";
               if (h.days.indexOf(weekdayOf(date)) === -1) return "";
               if (d.h[h.id] && d.h[h.id].done) return 1;
               return d.h[h.id] && d.h[h.id].skip ? "休" : 0;
@@ -2897,6 +3291,17 @@
             case "start-timer": await startTimer(id); break;
             case "stop-timer": await stopTimer(); break;
             case "open-entry": openEntry(activeDate, id); break;
+            case "seg-del": {
+              if (!entryCtx || !entryCtx.segs) break;
+              var si = Number(el.getAttribute("data-i")), sx = entryCtx.segs[si];
+              if (!sx) break;
+              entryCtx.segs.splice(si, 1);
+              var mi = $id("entry-min"), left = Math.max(0, (parseInt(mi.value, 10) || 0) - segMin(sx));
+              mi.value = left ? String(left) : "";
+              renderEntrySegs();
+              break;
+            }
+            case "stop-skip": { var sc = stopCtx; stopCtx = null; closeModal("modal-stop"); if (sc) showToast("■ 已記錄 " + fmtDur(sc.mins)); break; }
             case "entry-add": {
               var add = Number(el.getAttribute("data-add"));
               var inp = $id("entry-min");
@@ -2908,13 +3313,14 @@
             case "toggle-adv": {
               var dd = dayOf(activeDate), ent = dd.p[id] || { adv: false, min: 0, note: "", u: 0 };
               if (ent.min > 0 && ent.adv) { openEntry(activeDate, id); showToast("已有投入時間，要取消請先把時間歸零"); break; }
-              dd.p[id] = { adv: !ent.adv, min: ent.min, note: ent.note, u: stamp() };
+              dd.p[id] = { adv: !ent.adv, min: ent.min, note: ent.note, segs: ent.segs || [], u: stamp() };
               await commit();
               break;
             }
             case "toggle-habit": {
               var hd = dayOf(activeDate), cur = hd.h[id];
               if (el.getAttribute("data-mode") === "skip") {
+                if (isWeekly(findHabit(id))) { showToast("「每週 N 次」的習慣哪天做都可以，不需要標休息"); break; }
                 if (cur && cur.done) { showToast("這個習慣已經做到了，不需要標休息"); break; }
                 var wasSkip = Boolean(cur && cur.skip && !cur.done);
                 hd.h[id] = { done: false, skip: !wasSkip, u: stamp() };
@@ -2927,7 +3333,7 @@
               var on = el.getAttribute("data-on") === "1", sd = dayOf(activeDate), changed = 0;
               habitsForDate(activeDate).forEach(function (h) {
                 var ce = sd.h[h.id];
-                if (ce && ce.done) return;               // 已做到的保留
+                if (isWeekly(h) || (ce && ce.done)) return;   // 已做到的、每週 N 次的不動
                 var isSk = Boolean(ce && ce.skip);
                 if (isSk !== on) { sd.h[h.id] = { done: false, skip: on, u: stamp() }; changed++; }
               });
@@ -2937,6 +3343,7 @@
               break;
             }
             case "open-item": openItem(kind, id); break;
+            case "pick-freq": $id("item-freq").value = el.getAttribute("data-freq"); syncFreqUI(); break;
             case "pick-color": {
               $id("item-color").value = el.getAttribute("data-color");
               $id("item-palette").querySelectorAll(".swatch").forEach(function (s) { s.classList.toggle("on", s === el); });
@@ -2983,6 +3390,13 @@
               break;
             }
             case "check-repo-usage": checkRepoUsage(false); break;
+            case "set-theme": {
+              var tv = el.getAttribute("data-theme");
+              try { if (tv === "auto") localStorage.removeItem(LS_THEME_KEY); else localStorage.setItem(LS_THEME_KEY, tv); } catch (err) {}
+              applyTheme(); renderAll();
+              showToast(tv === "dark" ? "🌙 已切換為深色" : (tv === "light" ? "☀️ 已切換為淺色" : "已改為跟隨系統"));
+              break;
+            }
             case "open-versions":
               if (!isGhConfigured()) { showToast("請先完成同步設定"); break; }
               openModal("modal-versions"); loadVersions(true); break;
@@ -3062,7 +3476,7 @@
               var text = await t.files[0].text();
               var raw = JSON.parse(text);
               if (raw && raw.ciphertext) throw new Error("這是加密的雲端同步檔，請匯入「匯出 JSON 備份」產生的檔案");
-              if (raw && raw.app && raw.app !== APP_ID) throw new Error("這不是日日推進的備份檔");
+              if (raw && raw.app && raw.app !== APP_ID) throw new Error("這不是日日精進的備份檔");
               var ds = normalizeDataset(raw);
               if (!ds.projects.length && !ds.habits.length && !Object.keys(ds.days).length) throw new Error("備份檔裡沒有可匯入的資料");
               pendingImport = ds;
@@ -3083,12 +3497,13 @@
             var mins = clamp(parseInt($id("entry-min").value, 10) || 0, 0, 1440);
             var adv = $id("entry-adv").checked || mins > 0;
             var note = $id("entry-note").value.trim().slice(0, 200);
-            dayOf(entryCtx.date).p[entryCtx.pid] = { adv: adv, min: mins, note: note, u: stamp() };
+            dayOf(entryCtx.date).p[entryCtx.pid] = { adv: adv, min: mins, note: note, segs: normSegs(entryCtx.segs || []), u: stamp() };
             closeModal("modal-entry");
             await commit("✓ 已儲存");
             return;
           }
           if (f.id === "item-form") { await saveItem(); return; }
+          if (f.id === "stop-form") { await saveStopNote(); return; }
           if (f.id === "week-form") {
             var ws = reviewWeek;
             state.weeks[ws] = { good: $id("week-good").value.slice(0, 1000), next: $id("week-next").value.slice(0, 1000), u: stamp() };
@@ -3125,6 +3540,7 @@
 
         document.addEventListener("input", function (e) {
           var t = e.target;
+          if (t.id === "entry-min") renderEntrySegs();
           if (t.id === "week-good" || t.id === "week-next") {
             if (!weekDraft[reviewWeek]) weekDraft[reviewWeek] = {};
             weekDraft[reviewWeek][t.id === "week-good" ? "good" : "next"] = t.value;
@@ -3161,6 +3577,11 @@
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(function () { if (currentView === "stats") renderStats(); }, 200);
         });
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          var onScheme = function () { if (themePref() === "auto" && currentView === "stats") renderStats(); };
+          if (mq.addEventListener) mq.addEventListener("change", onScheme); else if (mq.addListener) mq.addListener(onScheme);
+        }
         setInterval(tick, 1000);
         setInterval(slowTick, 30000);
         setInterval(function () {
@@ -3213,6 +3634,8 @@
         buildRestoredDataset: buildRestoredDataset, goalProgress: function (pid, date) { return goalProgress(findProject(pid), date); },
         habitStreak: function (hid, date) { return habitStreak(findHabit(hid), date); }, bestStreak: function (hid) { return bestStreak(findHabit(hid)); },
         pendingHabitCount: function () { return pendingHabitCount(); },
+        weekDoneCount: function (hid, date) { return weekDoneCount(findHabit(hid), date); },
+        countedHabitIds: function (date) { return countedHabits(date).map(function (h) { return h.id; }); },
         getState: function () { return state; }, setState: function (s) { state = normalizeDataset(s); renderAll(); }
       };
     })();

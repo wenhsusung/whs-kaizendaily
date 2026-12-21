@@ -1,4 +1,4 @@
-/* 日日推進 Service Worker（沿用穩糖生活 v2.1.4 的做法）
+/* 日日精進 Service Worker（沿用穩糖生活 v2.1.4 的做法）
  * 用途：把 App 頁面快取在裝置上，沒有網路時也能從主畫面開啟。
  * 策略：頁面採「網路優先、離線改用快取」，有網路時一律取得最新版；
  *       GitHub API 等跨網域請求完全不攔截（同步仍直接連 GitHub）。
@@ -68,7 +68,7 @@ async function pageNetworkFirst(request) {
     return new Response(
       "<!DOCTYPE html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
       "<body style='font-family:-apple-system,sans-serif;padding:24px;line-height:1.6'>" +
-      "<h3>⚡ 目前沒有網路</h3><p>這台裝置還沒有快取日日推進，請在有網路時開啟一次，之後就能離線使用。</p></body>",
+      "<h3>⚡ 目前沒有網路</h3><p>這台裝置還沒有快取日日精進，請在有網路時開啟一次，之後就能離線使用。</p></body>",
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
   }
