@@ -322,6 +322,39 @@
     #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: rgba(15,23,42,0.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200; max-width: 88vw; text-align: center; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     /* 統計 */
+    /* v1.2 */
+    .goal-track { height: 6px; margin-top: 6px; }
+    .goal-row { padding: 6px 0; }
+    .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; }
+    .goal-head .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .goal-head .nm .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .goal-head .val { color: var(--text-soft); white-space: nowrap; font-size: 12.5px; font-weight: 800; }
+    .h-chip.skip { background: #f1f5f9; border-color: #cbd5e1; border-style: dashed; color: var(--muted); }
+    .habit-tile.skip { border-style: dashed; border-color: #cbd5e1; background: #f8fafc; color: var(--muted); }
+    .habit-tile.skip .ht-check { border-color: transparent; font-size: 16px; }
+    .habit-tile.skip-mode { border-color: #a5b4fc; }
+    .habit-tile.skip-mode.done { opacity: 0.55; }
+    .skip-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--primary-bg); border: 1px solid var(--primary-border); color: var(--primary-dark); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
+    .skip-banner .btn { flex-shrink: 0; white-space: nowrap; }
+    .hab-strip span.skip { background: repeating-linear-gradient(135deg, #cbd5e1 0 2px, #f1f5f9 2px 4px); }
+    .lg-skip { background: repeating-linear-gradient(135deg, #cbd5e1 0 2px, #f1f5f9 2px 4px); }
+    .focus-card { border: 1px solid var(--primary-border); background: linear-gradient(180deg, #f5f7ff, #fff); }
+    .focus-text { font-size: 14.5px; font-weight: 800; color: var(--primary-dark); white-space: pre-wrap; line-height: 1.55; }
+    .note-row { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .note-row:last-child { border-bottom: none; }
+    .note-row .nd { flex-shrink: 0; font-weight: 800; color: var(--muted); width: 72px; }
+    .note-row .nt { white-space: pre-wrap; word-break: break-word; color: var(--text-soft); }
+    .hab-strip.week span { height: 18px; border-radius: 4px; }
+    .badge-status { font-size: 12.5px; font-weight: 700; color: var(--text-soft); background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
+    .badge-status.ok { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+    .ver-body { max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .ver-date { font-size: 12px; font-weight: 800; color: var(--muted); padding: 10px 0 4px; border-bottom: 1px solid var(--border); }
+    .ver-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 700; }
+    .ver-preview { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; }
+    .ver-line { color: var(--text-soft); line-height: 1.6; margin-top: 4px; }
+    .ver-diff { margin: 4px 0 0; padding-left: 18px; color: var(--text-soft); line-height: 1.6; }
+    .ver-diff .diff-add { color: #166534; font-weight: 700; }
+    .ver-diff .diff-del { color: #991b1b; font-weight: 700; }
     .seg { display: flex; gap: 6px; }
     .seg button { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 800; font-size: 13px; color: var(--text-soft); cursor: pointer; font-family: inherit; }
     .seg button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -395,7 +428,7 @@
     </div>
     <div class="header-right">
       <button type="button" id="sync-pill" class="sync-pill" data-action="goto-sync">☁️ 未設定</button>
-      <span class="ver-pill" id="ver-pill">v1.1.0</span>
+      <span class="ver-pill" id="ver-pill">v1.2.0</span>
     </div>
   </header>
   <div id="error-banner"><span id="error-text"></span><button type="button" data-action="dismiss-error">關閉</button></div>
@@ -455,6 +488,14 @@
           </form>
         </div>
 
+        <div class="card" id="badge-card">
+          <div class="card-title"><span>🔴 主畫面圖示徽章</span><span class="meta">只套用在這台裝置</span></div>
+          <label class="check-row" style="margin-bottom:8px;"><input type="checkbox" id="badge-enabled" /> App 圖示右上角顯示今天還沒完成的習慣數</label>
+          <div id="badge-status" class="badge-status">檢查中...</div>
+          <button type="button" class="btn btn-soft btn-block" id="badge-perm-btn" data-action="badge-permission" style="display:none;margin-top:8px;">🔔 允許顯示徽章</button>
+          <div class="meta" style="margin-top:8px;line-height:1.55;">iPhone 和 iPad 需要從主畫面的圖示開啟 App，並允許「通知」權限才能顯示數字（App 不會發送任何通知）。數字會在打開或離開 App 時更新；過了每日分界時間後，要打開 App 一次才會換成新一天的數字。</div>
+        </div>
+
         <div class="card" id="sync-card">
           <div class="card-title"><span>☁️ GitHub 私人庫加密同步（iPhone ↔ iPad）</span></div>
           <div id="sync-status-banner" class="sync-status-banner">☁️ 尚未設定 GitHub 私人庫同步</div>
@@ -493,6 +534,7 @@
               <button type="button" class="btn btn-sm btn-soft" data-action="open-copy-pairing">📋 複製配對碼</button>
               <button type="button" class="btn btn-sm btn-soft" data-action="open-paste-pairing">📥 貼上配對碼</button>
             </div>
+            <button type="button" class="btn btn-sm btn-soft btn-block" data-action="open-versions" style="margin-bottom:8px;">🕘 雲端版本還原</button>
             <button type="button" class="btn btn-sm btn-danger btn-block" data-action="force-push">⚠️ 以本機覆蓋雲端（更換加密密碼時使用）</button>
           </form>
           <div class="repo-usage-box">
@@ -522,7 +564,7 @@
           </div>
           <button type="button" class="btn btn-soft btn-block" data-action="reload-app">🔄 重新載入更新（保留本機資料）</button>
           <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" />
-          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">日日推進 <strong id="ver-foot">v1.1.0</strong> • Local-First Offline PWA</div>
+          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">日日推進 <strong id="ver-foot">v1.2.0</strong> • Local-First Offline PWA</div>
         </div>
       </section>
     </main>
@@ -581,6 +623,18 @@
           <div class="palette" id="item-palette"></div>
           <input type="hidden" id="item-color" />
         </div>
+        <div class="form-group" id="item-goal-group">
+          <span class="field-label">每週目標（選填）</span>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-bottom:0;">
+            <select id="item-goal-type" aria-label="目標類型">
+              <option value="">不設目標</option>
+              <option value="min">投入時間（分鐘）</option>
+              <option value="days">推進天數</option>
+            </select>
+            <input type="number" id="item-goal" min="1" max="10080" step="1" inputmode="numeric" aria-label="目標數字" placeholder="—" />
+          </div>
+          <div class="meta" id="item-goal-hint" style="margin-top:4px;">例如每週 300 分鐘，或每週推進 4 天。每週從週一算起。</div>
+        </div>
         <div class="form-group" id="item-days-group">
           <span class="field-label">哪幾天要做</span>
           <div class="wd-picker" id="item-days"></div>
@@ -638,6 +692,16 @@
     </div>
   </div>
 
+  <!-- v1.2：雲端版本還原 -->
+  <div id="modal-versions" class="modal-backdrop" data-backdrop="modal-versions">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2>🕘 雲端版本還原</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-versions">✕</button></div>
+      <div style="font-size:12.5px;color:var(--text-soft);margin:-4px 0 10px;line-height:1.55;">每次同步都會在 GitHub 留下一個版本。誤刪資料時，可以選一個版本預覽，確認後把所有裝置還原到那個時間點。</div>
+      <label class="check-row" style="margin-bottom:8px;"><input type="checkbox" id="ver-daily" checked /> 每天只顯示最後一個版本</label>
+      <div id="ver-body" class="ver-body"></div>
+    </div>
+  </div>
+
   <!-- 月曆選日期 -->
   <div id="modal-calendar" class="modal-backdrop" data-backdrop="modal-calendar">
     <div class="modal-sheet">
@@ -653,11 +717,12 @@
     (function () {
       "use strict";
       // ==================== 常數 ====================
-      var APP_VER = "1.1.0";
+      var APP_VER = "1.2.0";
       var APP_ID = "daily-progress";
       var LS_STATE_KEY = "daily_progress_state_v1";
       var LS_GH_KEY = "daily_progress_gh_v1";
       var LS_REPO_STATS_KEY = "daily_progress_repo_stats_v1";
+      var LS_BADGE_KEY = "daily_progress_badge_v1";   // v1.2：徽章開關只存在這台裝置
       var DB_NAME = "daily-progress-db";
       var DEFAULT_SYNC_PATH = "daily-progress-sync.json";
       var PAIRING_PREFIX = "DP1";
@@ -703,6 +768,11 @@
         var s = Math.max(0, Math.floor(ms / 1000));
         var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
         return (h ? h + ":" + pad2(m) : m) + ":" + pad2(sec);
+      }
+      function cmpVer(a, b) {
+        var x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+        for (var i = 0; i < 3; i++) { var d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+        return 0;
       }
       function uid(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
       // 時間戳嚴格遞增，避免同一毫秒內兩次修改分不出先後
@@ -758,6 +828,7 @@
           projects: [],
           habits: [],
           days: {},
+          weeks: {},   // v1.2：週回顧 { "週一日期": { good, next, u } }
           timer: { pid: "", start: 0, date: "", u: 0 },
           settings: { boundaryHour: 4, ratioGoal: 15, u: 0 }
         };
@@ -770,6 +841,8 @@
           name: String(p.name || "未命名計畫").slice(0, 40),
           emoji: String(p.emoji || "").slice(0, 4),
           color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : PROJECT_COLORS[i % PROJECT_COLORS.length],
+          goalType: p.goalType === "min" || p.goalType === "days" ? p.goalType : "",   // v1.2：每週目標
+          goal: p.goalType === "min" ? clamp(Math.round(num(p.goal, 0)), 0, 10080) : (p.goalType === "days" ? clamp(Math.round(num(p.goal, 0)), 0, 7) : 0),
           order: num(p.order, i),
           createdAt: num(p.createdAt, upd),
           archivedAt: num(p.archivedAt, 0),
@@ -816,7 +889,8 @@
         var h = d.h && typeof d.h === "object" ? d.h : {};
         Object.keys(h).forEach(function (hid) {
           var e = h[hid] || {};
-          out.h[hid] = { done: Boolean(e.done), u: num(e.u, 0) };
+          var done = Boolean(e.done);
+          out.h[hid] = { done: done, skip: !done && Boolean(e.skip), u: num(e.u, 0) };   // v1.2：skip＝休息日豁免
         });
         return out;
       }
@@ -828,6 +902,11 @@
         ds.habits = (Array.isArray(r.habits) ? r.habits : []).map(normalizeHabit).filter(Boolean);
         var days = r.days && typeof r.days === "object" ? r.days : {};
         Object.keys(days).forEach(function (k) { if (isValidDate(k)) ds.days[k] = normalizeDay(days[k]); });
+        var wk = r.weeks && typeof r.weeks === "object" ? r.weeks : {};
+        Object.keys(wk).forEach(function (k) {
+          if (!isValidDate(k) || !wk[k] || typeof wk[k] !== "object") return;
+          ds.weeks[k] = { good: String(wk[k].good || "").slice(0, 1000), next: String(wk[k].next || "").slice(0, 1000), u: num(wk[k].u, 0) };
+        });
         var t = r.timer || {};
         ds.timer = {
           pid: typeof t.pid === "string" ? t.pid : "",
@@ -891,6 +970,10 @@
           Object.keys(hids).forEach(function (k) { m.h[k] = clone(lww(ld.h[k], rd.h[k])); });
           out.days[d] = m;
         });
+        var wks = {};
+        Object.keys(L.weeks).forEach(function (k) { wks[k] = true; });
+        Object.keys(R.weeks).forEach(function (k) { wks[k] = true; });
+        Object.keys(wks).forEach(function (k) { out.weeks[k] = clone(lww(L.weeks[k], R.weeks[k])); });
         out.timer = clone(lww(L.timer, R.timer));
         out.settings = clone(lww(L.settings, R.settings));
         return normalizeDataset(out);
@@ -954,7 +1037,7 @@
         var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, pt));
         var env = {
           v: 1, app: APP_ID, alg: "AES-256-GCM", kdf: "PBKDF2-SHA256", iter: iter,
-          salt: toB64(salt), iv: toB64(iv), ciphertext: toB64(ct), updatedAt: new Date().toISOString()
+          salt: toB64(salt), iv: toB64(iv), ciphertext: toB64(ct), updatedAt: new Date().toISOString(), appVer: APP_VER
         };
         if (CAN_GZIP) env.comp = "gzip";
         return env;
@@ -963,6 +1046,11 @@
         if (!env || typeof env !== "object") throw new Error("雲端檔案格式無效");
         if (env.app && env.app !== APP_ID) {
           throw new Error("這個雲端檔案不是日日推進的資料（app=" + env.app + "），請改用另一個「同步檔案路徑」，以免覆蓋其他程式的資料");
+        }
+        // v1.2：雲端由較新版本寫入時先停下，避免舊版程式把新欄位洗掉
+        if (env.appVer && cmpVer(env.appVer, APP_VER) > 0) {
+          var ve = new Error("雲端資料是由較新的 v" + env.appVer + " 寫入，這台裝置還是 v" + APP_VER + "。請到「設定」按「🔄 重新載入更新」後再同步");
+          ve.isVersion = true; throw ve;
         }
         if (typeof env.ciphertext !== "string" || typeof env.salt !== "string" || typeof env.iv !== "string") {
           throw new Error("雲端檔案缺少加密欄位（salt / iv / ciphertext），已中止同步以保護資料");
@@ -1077,10 +1165,16 @@
           return !h.deletedAt && h.days.indexOf(wd) !== -1 && (!h.archivedAt || logicalDayOfTs(h.archivedAt) > date);
         }).sort(byOrder);
       }
-      // 計入完成率的習慣：建立當天以後，或那天有打勾紀錄（建立前的日子不算沒做到）
+      function isSkipped(date, hid) { var e = peekDay(date).h[hid]; return Boolean(e && e.skip && !e.done); }
+      function isHabitDone(date, hid) { var e = peekDay(date).h[hid]; return Boolean(e && e.done); }
+      // 計入完成率的習慣：建立當天以後，或那天有打勾紀錄（建立前的日子不算沒做到）；標成休息日的不計入
       function countedHabits(date) {
         var d = peekDay(date);
-        return habitsForDate(date).filter(function (h) { return !h.createdAt || logicalDayOfTs(h.createdAt) <= date || d.h[h.id]; });
+        return habitsForDate(date).filter(function (h) {
+          var e = d.h[h.id];
+          if (e && e.skip && !e.done) return false;
+          return !h.createdAt || logicalDayOfTs(h.createdAt) <= date || (e && e.done);
+        });
       }
       function isTimerRunning() { return Boolean(state.timer.pid && state.timer.start); }
       function timerElapsedMs() { return isTimerRunning() ? Math.max(0, Date.now() - state.timer.start) : 0; }
@@ -1117,7 +1211,9 @@
         var ratio = awake && awake > 0 ? projMin / awake : null;
         var hs = countedHabits(date);
         var done = hs.filter(function (h) { return d.h[h.id] && d.h[h.id].done; }).length;
+        var skipped = habitsForDate(date).filter(function (h) { return isSkipped(date, h.id); }).length;
         return {
+          habitsSkipped: skipped,
           projMin: projMin, running: running, advanced: advanced, projTotal: projectsForDate(date).length,
           awake: awake, awakeLive: awakeLive, ratio: ratio,
           habitsDone: done, habitsTotal: hs.length, wake: d.wake.t, sleep: d.sleep.t
@@ -1131,6 +1227,38 @@
           if (e) total += e.min;
         }
         return total;
+      }
+      function weekAdvDays(pid, date) {
+        var ws = weekStart(date), n = 0;
+        for (var i = 0; i < 7; i++) {
+          var dd = shiftDate(ws, i);
+          if (entryHasProgress(peekDay(dd).p[pid]) || (isTimerRunning() && state.timer.pid === pid && state.timer.date === dd)) n++;
+        }
+        return n;
+      }
+      function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+      // v1.2：計畫每週目標進度（週一開始；本週含計時中的時間）
+      function goalProgress(p, date) {
+        if (!p || !p.goalType || !p.goal) return null;
+        var ws = weekStart(date), we = shiftDate(ws, 6), done;
+        if (p.goalType === "min") {
+          done = weekMinutes(p.id, date);
+          if (isTimerRunning() && state.timer.pid === p.id && state.timer.date >= ws && state.timer.date <= we) done += timerElapsedMs() / 60000;
+        } else done = weekAdvDays(p.id, date);
+        var today = logicalToday();
+        // 以「到昨天為止」該有的進度判斷是否落後（週一不會一開始就顯示落後）
+        var passed = today > we ? 7 : (today < ws ? 0 : daysBetween(ws, today));
+        var met = done >= p.goal;
+        return {
+          type: p.goalType, target: p.goal, done: done, pct: clamp(done / p.goal * 100, 0, 100), met: met,
+          behind: !met && passed > 0 && done < p.goal * passed / 7 * 0.7, finished: today > we
+        };
+      }
+      function goalText(g) { return g.type === "min" ? fmtDur(g.done) + " / " + fmtDur(g.target) : g.done + " / " + g.target + " 天"; }
+      function goalLabel(p) { return !p.goalType || !p.goal ? "" : (p.goalType === "min" ? "每週 " + fmtDur(p.goal) : "每週推進 " + p.goal + " 天"); }
+      function goalBar(g) {
+        var cls = g.met ? "green" : (g.behind ? "amber" : "");
+        return '<div class="prog-track goal-track"><div class="prog-fill ' + cls + '" style="width:' + Math.max(g.done > 0 ? 2 : 0, g.pct).toFixed(1) + '%;"></div></div>';
       }
       function daysSinceProgress(p, today) {
         var created = p.createdAt ? dateToStr(new Date(p.createdAt)) : "";
@@ -1148,7 +1276,7 @@
         var isDone = function (d) { var e = peekDay(d).h[h.id]; return Boolean(e && e.done); };
         if (cur === today && isSched(cur) && !isDone(cur)) cur = shiftDate(cur, -1); // 今天還沒做不算斷
         for (var i = 0; i < 400; i++) {
-          if (!isSched(cur)) { cur = shiftDate(cur, -1); continue; }
+          if (!isSched(cur) || isSkipped(cur, h.id)) { cur = shiftDate(cur, -1); continue; }   // 休息日不中斷也不累計
           if (!isDone(cur)) break;
           count++; cur = shiftDate(cur, -1);
         }
@@ -1160,10 +1288,12 @@
       var currentView = "today";
       var entryCtx = null;   // { date, pid }
       var pendingImport = null;
+      var habitSkipMode = false;   // v1.2：習慣頁的休息標記模式
       var appReady = false;   // 本機資料載入完成前不接受修改，避免被載入結果蓋掉
       function notReady() { if (appReady) return false; showToast("資料載入中，請稍候..."); return true; }
 
       function switchView(v) {
+        if (v !== "habits") habitSkipMode = false;
         currentView = v;
         ["today", "projects", "habits", "stats", "settings"].forEach(function (k) {
           var s = $id("view-" + k); if (s) s.classList.toggle("active", k === v);
@@ -1192,6 +1322,8 @@
         renderGeneralForm();
         updateSyncUI();
         renderRepoUsage();
+        renderBadgeSettings();
+        updateBadge();
         if (currentView === "stats") renderStats();
       }
       function renderDateBar() {
@@ -1226,6 +1358,20 @@
             '<div class="btn-row" style="margin:0;"><button type="button" class="btn btn-primary" data-action="open-item" data-kind="project">＋ 新增計畫</button>' +
             '<button type="button" class="btn btn-soft" data-action="open-item" data-kind="habit">＋ 新增習慣</button></div>' +
             '<div class="hint">要在 iPhone 和 iPad 之間同步，請到「設定」填寫 GitHub 同步，或在已設定好的裝置上「複製配對碼」。</div></div>';
+        }
+
+        // v1.2：本週調整重點、上週回顧提醒
+        if (isToday) {
+          var prevWs = shiftDate(weekStart(today), -7), pw = state.weeks[prevWs];
+          if (pw && pw.next.trim()) {
+            html += '<div class="card focus-card"><div class="card-title" style="margin-bottom:4px;"><span>🔧 本週調整重點</span>' +
+              '<button type="button" class="btn btn-xs btn-soft" data-action="open-review" data-week="' + prevWs + '">看上週回顧</button></div>' +
+              '<div class="focus-text">' + escHtml(pw.next) + '</div></div>';
+          } else if (weekdayOf(today) >= 1 && weekdayOf(today) <= 3 && weekHasData(prevWs)) {
+            html += '<div class="card focus-card"><div class="card-title" style="margin-bottom:4px;"><span>📅 上週回顧已整理好</span></div>' +
+              '<div class="meta" style="margin-bottom:8px;">' + weekRangeText(prevWs) + '：看看投入時數、目標達成和習慣完成率，再寫下這週要調整的一件事。</div>' +
+              '<button type="button" class="btn btn-primary btn-block btn-sm" data-action="open-review" data-week="' + prevWs + '">開始週回顧 →</button></div>';
+          }
         }
 
         // 投入比例
@@ -1282,16 +1428,28 @@
           html += '<button type="button" class="btn btn-soft btn-block btn-sm" style="margin-top:8px;" data-action="switch-view" data-view="projects">前往計時與記錄 →</button></div>';
         }
 
+        // v1.2：本週目標
+        var gl = liveProjects().map(function (p) { return { p: p, g: goalProgress(p, date) }; }).filter(function (x) { return x.g; });
+        if (gl.length) {
+          var metN = gl.filter(function (x) { return x.g.met; }).length;
+          html += '<div class="card"><div class="card-title"><span>🏁 本週目標</span><span class="meta">' + formatDateShort(weekStart(date)) + ' 起 ｜ 達標 ' + metN + ' / ' + gl.length + '</span></div>';
+          gl.forEach(function (x) {
+            html += '<div class="goal-row"><div class="goal-head"><span class="nm"><span class="dot" style="background:' + x.p.color + ';"></span>' + escHtml((x.p.emoji ? x.p.emoji + " " : "") + x.p.name) + '</span>' +
+              '<span class="val">' + goalText(x.g) + (x.g.met ? ' <span class="badge badge-green">✓ 達標</span>' : (x.g.behind ? ' <span class="badge badge-amber">進度落後</span>' : "")) + '</span></div>' + goalBar(x.g) + '</div>';
+          });
+          html += '</div>';
+        }
+
         // 習慣摘要（可直接打勾）
         var hlist = habitsForDate(date);
         if (hlist.length) {
           var hp = st.habitsTotal ? st.habitsDone / st.habitsTotal * 100 : 0;
-          html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">完成 ' + st.habitsDone + ' / ' + st.habitsTotal + '</span></div>' +
+          html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">完成 ' + st.habitsDone + ' / ' + st.habitsTotal + (st.habitsSkipped ? " ｜ 休息 " + st.habitsSkipped : "") + '</span></div>' +
             '<div class="prog-track" style="margin-bottom:10px;"><div class="prog-fill green" style="width:' + hp.toFixed(1) + '%;"></div></div><div class="chip-wrap">';
           hlist.forEach(function (h) {
-            var done = d.h[h.id] && d.h[h.id].done;
-            html += '<button type="button" class="h-chip' + (done ? " done" : "") + '" data-action="toggle-habit" data-id="' + h.id + '">' +
-              (done ? "✓ " : "") + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</button>';
+            var done = d.h[h.id] && d.h[h.id].done, sk = isSkipped(date, h.id);
+            html += '<button type="button" class="h-chip' + (done ? " done" : (sk ? " skip" : "")) + '" data-action="toggle-habit" data-id="' + h.id + '">' +
+              (done ? "✓ " : (sk ? "💤 " : "")) + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</button>';
           });
           html += '</div></div>';
         }
@@ -1349,7 +1507,8 @@
           var subs = [];
           if (runningHere) subs.push('<span class="live-time" data-live="timer">' + fmtClock(timerElapsedMs()) + '</span>');
           subs.push(e && e.min > 0 ? "今天 " + fmtDur(e.min) : "尚未記錄時間");
-          subs.push("本週 " + fmtDur(weekMinutes(p.id, date)));
+          var gp = goalProgress(p, date);
+          subs.push(gp ? "本週 " + goalText(gp) + (gp.met ? " ✓" : "") : "本週 " + fmtDur(weekMinutes(p.id, date)));
           if (p.archivedAt) subs.push('<span class="badge badge-slate">已封存</span>');
           if (e && e.note) subs.push("📝 " + escHtml(e.note));
           var advOn = entryHasProgress(e) || runningHere;
@@ -1362,7 +1521,7 @@
             '<span class="proj-color" style="background:' + p.color + ';"></span>' +
             '<div class="proj-main" data-action="open-entry" data-id="' + p.id + '">' +
               '<div class="proj-name">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</div>' +
-              '<div class="proj-sub">' + subs.join("<span>·</span>") + '</div></div>' +
+              '<div class="proj-sub">' + subs.join("<span>·</span>") + '</div>' + (gp ? goalBar(gp) : "") + '</div>' +
             '<div class="proj-actions">' +
               '<button type="button" class="adv-chip' + (advOn ? " on" : "") + '" data-action="toggle-adv" data-id="' + p.id + '">' + (advOn ? "✓ 推進" : "推進") + '</button>' +
               tbtn + '</div></div>';
@@ -1383,22 +1542,28 @@
         var counted = countedHabits(date);
         var done = counted.filter(function (h) { return d.h[h.id] && d.h[h.id].done; }).length;
         var pct = counted.length ? done / counted.length * 100 : 0;
+        var skipN = list.filter(function (h) { return isSkipped(date, h.id); }).length;
         var html = '<div class="card"><div class="card-title"><span>✅ ' + (date === logicalToday() ? "今天" : formatDateShort(date)) + '的習慣</span>' +
-          '<span class="meta">完成 ' + done + ' / ' + counted.length + '（' + Math.round(pct) + '%）</span></div>' +
+          '<span class="meta">完成 ' + done + ' / ' + counted.length + '（' + Math.round(pct) + '%）' + (skipN ? " ｜ 休息 " + skipN : "") + '</span></div>' +
           '<div class="prog-track" style="margin-bottom:12px;"><div class="prog-fill green" style="width:' + pct.toFixed(1) + '%;"></div></div>';
         if (!list.length) html += '<div class="empty">今天（週' + WEEKDAY_ZH[weekdayOf(date)] + '）沒有排定的習慣。</div>';
         else {
+          if (habitSkipMode) html += '<div class="skip-banner">💤 休息標記模式：點習慣可標成「休息日」，不算沒做到，也不會中斷連續天數。<button type="button" class="btn btn-xs" data-action="skip-mode">完成</button></div>';
           html += '<div class="habit-grid">';
           list.forEach(function (h) {
-            var isDone = d.h[h.id] && d.h[h.id].done;
+            var isDone = d.h[h.id] && d.h[h.id].done, sk = isSkipped(date, h.id);
             var streak = habitStreak(h, date);
-            html += '<button type="button" class="habit-tile' + (isDone ? " done" : "") + '" data-action="toggle-habit" data-id="' + h.id + '">' +
-              '<span class="ht-check">' + (isDone ? "✓" : "") + '</span>' +
+            html += '<button type="button" class="habit-tile' + (isDone ? " done" : (sk ? " skip" : "")) + (habitSkipMode ? " skip-mode" : "") + '" data-action="toggle-habit" data-id="' + h.id + '"' + (habitSkipMode ? ' data-mode="skip"' : "") + '>' +
+              '<span class="ht-check">' + (isDone ? "✓" : (sk ? "💤" : "")) + '</span>' +
               '<span class="ht-emoji">' + escHtml(h.emoji || "◻️") + '</span>' +
               '<span class="ht-name">' + escHtml(h.name) + '</span>' +
-              '<span class="ht-streak">' + (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;") + '</span></button>';
+              '<span class="ht-streak">' + (sk ? "休息日（豁免）" : (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;")) + '</span></button>';
           });
           html += '</div>';
+          var allSkipped = list.every(function (h) { return isSkipped(date, h.id) || isHabitDone(date, h.id); }) && skipN > 0;
+          html += '<div class="btn-row" style="margin:12px 0 0;">' +
+            (habitSkipMode ? "" : '<button type="button" class="btn btn-sm btn-soft" data-action="skip-mode">💤 標記休息</button>') +
+            '<button type="button" class="btn btn-sm" data-action="skip-all" data-on="' + (allSkipped ? "0" : "1") + '">' + (allSkipped ? "↩️ 取消整天休息" : "🛌 整天休息（全部豁免）") + '</button></div>';
         }
         var off = Math.max(0, all.length - list.filter(function (h) { return !h.archivedAt; }).length);
         if (off > 0) html += '<div class="meta" style="margin-top:10px;">另有 ' + off + ' 個習慣週' + WEEKDAY_ZH[weekdayOf(date)] + '不用做。</div>';
@@ -1409,7 +1574,7 @@
       function manageRows(kind, list, archived) {
         if (!list.length) return archived ? "" : '<div class="meta" style="padding:6px 0;">尚未新增。</div>';
         return list.map(function (x, i) {
-          var sub = kind === "project" ? "" : (x.days.length === 7 ? "每天" : (x.days.length ? "週" + x.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子"));
+          var sub = kind === "project" ? goalLabel(x) : (x.days.length === 7 ? "每天" : (x.days.length ? "週" + x.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子"));
           var dot = kind === "project" ? '<span class="dot" style="width:12px;height:12px;border-radius:50%;flex-shrink:0;background:' + x.color + ';"></span>' : "";
           var btns = archived
             ? '<button type="button" class="btn btn-xs btn-soft" data-action="restore-item" data-kind="' + kind + '" data-id="' + x.id + '">還原</button>' +
@@ -1449,11 +1614,12 @@
         var today = logicalToday();
         if (lastLogicalToday && today !== lastLogicalToday && activeDate === lastLogicalToday) activeDate = today;
         lastLogicalToday = today;
+        updateBadge();
         var ae = document.activeElement;
         var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT");
         if (!typing && !isModalOpen() && document.visibilityState === "visible") {
           renderDateBar(); renderToday(); renderProjects();
-          if (currentView === "stats" && $id("viz-tip").style.display !== "block") renderStats();
+          if (currentView === "stats" && statsMode === "trend" && $id("viz-tip").style.display !== "block") renderStats();
         }
       }
 
@@ -1598,7 +1764,7 @@
         if (!start) return 0;
         var today = logicalToday(), best = 0, cur = 0;
         for (var d = start, guard = 0; d <= today && guard < 3700; d = shiftDate(d, 1), guard++) {
-          if (h.days.indexOf(weekdayOf(d)) === -1) continue;
+          if (h.days.indexOf(weekdayOf(d)) === -1 || isSkipped(d, h.id)) continue;
           var e = peekDay(d).h[h.id];
           if (e && e.done) { cur++; if (cur > best) best = cur; }
           else if (d !== today) cur = 0;
@@ -1642,15 +1808,151 @@
         openModal("modal-calendar");
       }
 
+      // ==================== v1.2：週回顧 ====================
+      var statsMode = "trend";   // trend | week
+      var reviewWeek = "";       // 週一日期
+      var weekDraft = {};        // 尚未儲存的回顧文字，避免畫面重繪時消失
+      function modeSegHtml() {
+        return '<div class="seg mode-seg" style="margin-bottom:12px;"><button type="button" data-action="stats-mode" data-mode="week" class="' + (statsMode === "week" ? "on" : "") + '">📅 週回顧</button>' +
+          '<button type="button" data-action="stats-mode" data-mode="trend" class="' + (statsMode === "trend" ? "on" : "") + '">📊 趨勢分析</button></div>';
+      }
+      function weekRangeText(ws) { return formatDateShort(ws) + "（一）– " + formatDateShort(shiftDate(ws, 6)) + "（日）"; }
+      function weekRows(ws) {
+        var today = logicalToday(), we = shiftDate(ws, 6), end = we < today ? we : today;
+        if (end < ws) return [];
+        return rangeRows(end, daysBetween(ws, end) + 1);
+      }
+      function weekHasData(ws) {
+        for (var i = 0; i < 7; i++) {
+          var d = state.days[shiftDate(ws, i)];
+          if (!d) continue;
+          if (d.wake.t || d.sleep.t || d.note.v) return true;
+          if (Object.keys(d.p).some(function (k) { return entryHasProgress(d.p[k]); })) return true;
+          if (Object.keys(d.h).some(function (k) { return d.h[k].done || d.h[k].skip; })) return true;
+        }
+        return false;
+      }
+      function weekReviewHtml(width) {
+        var today = logicalToday(), curWs = weekStart(today);
+        if (!reviewWeek) reviewWeek = shiftDate(curWs, -7);
+        var ws = reviewWeek, we = shiftDate(ws, 6), isCur = ws === curWs;
+        var rows = weekRows(ws), prevRows = weekRows(shiftDate(ws, -7));
+        var cur = periodSummary(rows), prev = periodSummary(prevRows);
+        var html = '<div class="card"><div class="cal-nav" style="margin-bottom:0;">' +
+          '<button type="button" class="btn btn-sm" data-action="review-week" data-dir="-1" aria-label="上一週">◀</button>' +
+          '<div style="text-align:center;"><strong>' + weekRangeText(ws) + '</strong><div class="meta">' + (isCur ? "本週（進行中，到今天為止）" : (ws === shiftDate(curWs, -7) ? "上週" : ws.slice(0, 4) + " 年")) + '</div></div>' +
+          '<button type="button" class="btn btn-sm" data-action="review-week" data-dir="1" aria-label="下一週"' + (isCur ? " disabled" : "") + '>▶</button></div></div>';
+        if (!rows.length || !weekHasData(ws)) {
+          html += '<div class="card"><div class="empty"><div class="big">🗓️</div>這一週還沒有任何紀錄。</div></div>';
+          return html + reflectionHtml(ws);
+        }
+        var advDays = rows.filter(function (r) { return r.st.advanced > 0; }).length;
+        html += '<div class="card"><div class="tiles">' +
+          '<div class="tile"><div class="tl">平均投入比例</div><div class="tv">' + (cur.avgPct == null ? "—" : cur.avgPct.toFixed(1) + "<small>%</small>") + '</div><div class="td">' + deltaText(cur.avgPct, prev.avgPct, "pp").replace("前期", "上週") + '</div></div>' +
+          '<div class="tile"><div class="tl">計畫總投入</div><div class="tv">' + fmtHours(cur.projMin) + '</div><div class="td">' + deltaText(cur.projMin, prev.projMin || null, "min").replace("前期", "上週") + '</div></div>' +
+          '<div class="tile"><div class="tl">習慣完成率</div><div class="tv">' + (cur.habitRate == null ? "—" : Math.round(cur.habitRate) + "<small>%</small>") + '</div><div class="td">' + deltaText(cur.habitRate, prev.habitRate, "pp").replace("前期", "上週") + '</div></div>' +
+          '<div class="tile"><div class="tl">有推進的天數</div><div class="tv">' + advDays + '<small> / ' + rows.length + ' 天</small></div><div class="td">平均清醒 ' + (cur.avgAwake == null ? "—" : (cur.avgAwake / 60).toFixed(1) + " 小時") + '</div></div>' +
+          '</div></div>';
+
+        // 計畫與目標
+        var pm = {}, pd = {};
+        rows.forEach(function (r) {
+          var d = peekDay(r.date);
+          Object.keys(d.p).forEach(function (pid) { pm[pid] = (pm[pid] || 0) + d.p[pid].min; if (entryHasProgress(d.p[pid])) pd[pid] = (pd[pid] || 0) + 1; });
+        });
+        if (isTimerRunning() && state.timer.date >= ws && state.timer.date <= we) {
+          pm[state.timer.pid] = (pm[state.timer.pid] || 0) + timerElapsedMs() / 60000;
+          if (!entryHasProgress(peekDay(state.timer.date).p[state.timer.pid])) pd[state.timer.pid] = (pd[state.timer.pid] || 0) + 1;
+        }
+        var plist = state.projects.filter(function (p) { return !p.deletedAt && ((!p.archivedAt && p.createdAt && logicalDayOfTs(p.createdAt) <= we) || pm[p.id] || pd[p.id]); })
+          .sort(function (a, b) { return ((pm[b.id] || 0) - (pm[a.id] || 0)) || byOrder(a, b); });
+        var withGoal = plist.filter(function (p) { return p.goalType && p.goal; });
+        var metN = withGoal.filter(function (p) { return goalProgress(p, ws).met; }).length;
+        html += '<div class="card"><div class="card-title"><span>🎯 計畫與每週目標</span><span class="meta">' + (withGoal.length ? "目標達成 " + metN + " / " + withGoal.length : "尚未設定每週目標") + '</span></div>';
+        if (!plist.length) html += '<div class="empty">這週沒有計畫。</div>';
+        plist.forEach(function (p) {
+          var g = goalProgress(p, ws);
+          var badge = g ? (g.met ? '<span class="badge badge-green">✓ 達標</span>' : (isCur ? '<span class="badge badge-indigo">進行中</span>' : '<span class="badge badge-amber">未達標</span>')) : "";
+          html += '<div class="goal-row"><div class="goal-head"><span class="nm"><span class="dot" style="background:' + p.color + ';"></span>' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</span>' +
+            '<span class="val">' + fmtDur(pm[p.id] || 0) + ' · 推進 ' + (pd[p.id] || 0) + ' 天 ' + badge + '</span></div>' +
+            (g ? '<div class="meta" style="margin-top:2px;">目標：' + goalLabel(p) + '，達成 ' + goalText(g) + '（' + Math.round(g.done / g.target * 100) + '%）</div>' + goalBar(g) : "") + '</div>';
+        });
+        if (!withGoal.length && plist.length) html += '<div class="hint">到「設定 → 計畫管理」按 ✎ 可以幫計畫設定每週目標。</div>';
+        html += '</div>';
+
+        // 習慣
+        var hl = state.habits.filter(function (h) { return !h.deletedAt && rows.some(function (r) { return habitsForDate(r.date).indexOf(h) !== -1; }); }).sort(byOrder);
+        html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">一 二 三 四 五 六 日</span></div>';
+        if (!hl.length) html += '<div class="empty">這週沒有排定的習慣。</div>';
+        hl.forEach(function (h) {
+          var done = 0, tot = 0, skip = 0;
+          var cells = [];
+          for (var i = 0; i < 7; i++) {
+            var dd = shiftDate(ws, i), sched = h.days.indexOf(weekdayOf(dd)) !== -1;
+            var future = dd > today, counted = !future && countedHabits(dd).indexOf(h) !== -1;
+            var isDone = isHabitDone(dd, h.id), sk = sched && !future && isSkipped(dd, h.id);
+            if (counted) { tot++; if (isDone) done++; }
+            if (sk) skip++;
+            var cls = isDone ? "done" : (sk ? "skip" : (future ? "na" : (counted ? "" : (sched ? "na" : "off"))));
+            var tip = formatDateZh(dd) + "\n" + h.name + "：" + (future ? "還沒到" : (isDone ? "✓ 做到了" : (sk ? "💤 休息日" : (counted ? "沒做到" : (sched ? "還沒建立" : "這天不用做")))));
+            cells.push('<span class="' + cls + '" data-tip="' + attr(tip) + '"></span>');
+          }
+          html += '<div class="dist-row"><div class="dist-head"><span class="nm">' + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</span>' +
+            '<span class="val">' + (tot ? done + " / " + tot + " 天 · " + Math.round(done / tot * 100) + "%" : "—") + (skip ? " · 休息 " + skip : "") + '</span></div>' +
+            '<div class="hab-strip week" style="grid-template-columns:repeat(7,1fr);">' + cells.join("") + '</div></div>';
+        });
+        html += '</div>';
+
+        // 作息與每日一覽
+        var wakes = rows.filter(function (r) { return r.wake != null; }).map(function (r) { return r.wake; });
+        var sleeps = rows.filter(function (r) { return r.sleep != null && !r.sleepLive; }).map(function (r) { return r.sleep; });
+        var best = rows.filter(function (r) { return r.complete; }).sort(function (a, b) { return b.pct - a.pct; })[0];
+        html += '<div class="card"><div class="card-title"><span>🛏️ 作息與每日一覽</span></div>' +
+          '<div class="stat-line"><div>平均起床<strong>' + (wakes.length ? fmtHM(mean(wakes)) : "—") + '</strong>' + (stdev(wakes) != null ? "波動 ±" + Math.round(stdev(wakes)) + " 分" : "&nbsp;") + '</div>' +
+          '<div>平均就寢<strong>' + (sleeps.length ? fmtHM(mean(sleeps)) : "—") + '</strong>' + (stdev(sleeps) != null ? "波動 ±" + Math.round(stdev(sleeps)) + " 分" : "&nbsp;") + '</div>' +
+          '<div>最佳一天<strong>' + (best ? formatDateShort(best.date) : "—") + '</strong>' + (best ? fmtPct(best.pct) : "&nbsp;") + '</div></div>';
+        var goal = state.settings.ratioGoal;
+        rows.forEach(function (r) {
+          var w = r.pct == null ? 0 : (goal ? clamp(r.pct / goal * 100, 0, 100) : clamp(r.pct * 4, 0, 100));
+          html += '<div class="week-row" data-action="goto-date" data-date="' + r.date + '"><span class="wd">' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</span>' +
+            '<div class="prog-track"><div class="prog-fill' + (goal && r.pct >= goal ? " green" : "") + '" style="width:' + w.toFixed(1) + '%;"></div></div>' +
+            '<span class="pct">' + fmtPct(r.pct) + '</span><span class="hb">' + (r.st.habitsTotal ? r.st.habitsDone + "/" + r.st.habitsTotal : "—") + '</span></div>';
+        });
+        html += '<div class="meta" style="margin-top:4px;">點日期可以查看或補記那一天。</div></div>';
+
+        // 每日備註
+        var notes = rows.filter(function (r) { return peekDay(r.date).note.v.trim(); });
+        if (notes.length) {
+          html += '<div class="card"><div class="card-title"><span>📝 這週的備註</span></div>';
+          notes.forEach(function (r) {
+            html += '<div class="note-row"><span class="nd">' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</span><span class="nt">' + escHtml(peekDay(r.date).note.v) + '</span></div>';
+          });
+          html += '</div>';
+        }
+        return html + reflectionHtml(ws);
+      }
+      function reflectionHtml(ws) {
+        var saved = state.weeks[ws] || { good: "", next: "", u: 0 }, dr = weekDraft[ws] || {};
+        var good = dr.good != null ? dr.good : saved.good, next = dr.next != null ? dr.next : saved.next;
+        var dirty = (dr.good != null && dr.good !== saved.good) || (dr.next != null && dr.next !== saved.next);
+        return '<div class="card"><div class="card-title"><span>✍️ 回顧與調整</span><span class="meta">' + (saved.u ? "已儲存 " + new Date(saved.u).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" }) : "會同步到所有裝置") + '</span></div>' +
+          '<form id="week-form">' +
+          '<div class="form-group"><label for="week-good">這週做得好的地方</label><textarea id="week-good" rows="3" maxlength="1000" placeholder="例如：連續 5 天早起，寫作推進了 6 小時">' + escHtml(good) + '</textarea></div>' +
+          '<div class="form-group"><label for="week-next">下週要調整的一件事</label><textarea id="week-next" rows="3" maxlength="1000" placeholder="例如：晚上 11 點前上床；把學日文排在午休">' + escHtml(next) + '</textarea></div>' +
+          '<div class="meta" style="margin:-4px 0 10px;">「下週要調整的一件事」會在下一週每天顯示在今日頁上方，提醒你執行。</div>' +
+          '<button type="submit" class="btn btn-primary btn-block">' + (dirty ? "💾 儲存回顧（尚未儲存）" : "💾 儲存回顧") + '</button></form></div>';
+      }
+
       function renderStats() {
         var root = $id("stats-root"); if (!root) return;
         var width = Math.max(260, (root.clientWidth || 340) - 28);
+        if (statsMode === "week") { root.innerHTML = modeSegHtml() + weekReviewHtml(width); return; }
         var today = logicalToday(), n = statsRange;
         if (!statsCalMonth) statsCalMonth = today.slice(0, 7);
         var rows = rangeRows(today, n), prevRows = rangeRows(shiftDate(today, -n), n);
         var cur = periodSummary(rows), prev = periodSummary(prevRows);
         var goal = state.settings.ratioGoal;
-        var html = '<div class="card"><div class="seg">' + [7, 14, 30, 90].map(function (k) {
+        var html = modeSegHtml() + '<div class="card"><div class="seg">' + [7, 14, 30, 90].map(function (k) {
           return '<button type="button" data-action="stats-range" data-n="' + k + '" class="' + (k === n ? "on" : "") + '">' + k + ' 天</button>';
         }).join("") + '</div><div class="meta" style="margin-top:8px;">' + formatDateShort(rows[0].date) + ' – ' + formatDateShort(today) + '，與再往前 ' + n + ' 天比較</div></div>';
 
@@ -1709,14 +2011,14 @@
             '<span class="val">' + (tot ? done + "/" + tot + " 天 · " + Math.round(rate) + "%" : "期間內未排定") + " · 🔥 " + habitStreak(h, today) + " ｜ " + bestStreak(h) + "</span></div>" +
             '<div class="hab-strip" style="grid-template-columns:repeat(' + stripDays.length + ',1fr);">' + stripDays.map(function (r) {
               var counted = countedHabits(r.date).indexOf(h) !== -1, sched = h.days.indexOf(weekdayOf(r.date)) !== -1;
-              var e = peekDay(r.date).h[h.id], isDone = Boolean(e && e.done);
-              var cls = isDone ? "done" : (counted ? "" : (sched ? "na" : "off"));
-              var tip = formatDateZh(r.date) + "\n" + h.name + "：" + (isDone ? "✓ 做到了" : (counted ? "沒做到" : (sched ? "還沒建立這個習慣" : "這天不用做")));
+              var e = peekDay(r.date).h[h.id], isDone = Boolean(e && e.done), sk = sched && isSkipped(r.date, h.id);
+              var cls = isDone ? "done" : (sk ? "skip" : (counted ? "" : (sched ? "na" : "off")));
+              var tip = formatDateZh(r.date) + "\n" + h.name + "：" + (isDone ? "✓ 做到了" : (sk ? "💤 休息日（不計入）" : (counted ? "沒做到" : (sched ? "還沒建立這個習慣" : "這天不用做"))));
               return '<span class="' + cls + '" data-tip="' + attr(tip) + '"></span>';
             }).join("") + '</div></div>';
         });
         if (hl.length) html += '<div class="chart-legend"><span><i class="lg-bar" style="background:#16a34a;"></i>做到</span><span><i class="lg-bar" style="background:#e2e8f0;"></i>沒做到</span>' +
-          '<span><i class="lg-bar" style="border:1px dashed #cbd5e1;"></i>不用做</span>' + (n > 30 ? '<span>長條只顯示最近 30 天</span>' : "") + '</div>';
+          '<span><i class="lg-bar lg-skip"></i>休息日</span><span><i class="lg-bar" style="border:1px dashed #cbd5e1;"></i>不用做</span>' + (n > 30 ? '<span>長條只顯示最近 30 天</span>' : "") + '</div>';
         html += '</div>';
 
         // 作息
@@ -1827,6 +2129,8 @@
         $id("item-emoji").value = x ? x.emoji : "";
         $id("item-name").placeholder = isP ? "例如：寫書、學日文、開發 App" : "例如：運動 30 分鐘、冥想、閱讀";
         $id("item-color-group").style.display = isP ? "" : "none";
+        $id("item-goal-group").style.display = isP ? "" : "none";
+        if (isP) { $id("item-goal-type").value = x ? x.goalType : ""; $id("item-goal").value = x && x.goal ? String(x.goal) : ""; syncGoalInput(); }
         $id("item-days-group").style.display = isP ? "none" : "";
         if (isP) {
           var used = liveProjects().map(function (p) { return p.color; });
@@ -1844,6 +2148,14 @@
         openModal("modal-item");
         if (!x) setTimeout(function () { $id("item-name").focus(); }, 150);
       }
+      function syncGoalInput() {
+        var t = $id("item-goal-type").value, inp = $id("item-goal");
+        inp.disabled = !t;
+        inp.max = t === "days" ? "7" : "10080";
+        inp.placeholder = t === "min" ? "例如 300" : (t === "days" ? "1–7" : "—");
+        if (!t) inp.value = "";
+        if (t === "days" && Number(inp.value) > 7) inp.value = "7";
+      }
       async function saveItem() {
         var kind = $id("item-kind").value, id = $id("item-id").value, isP = kind === "project";
         var name = $id("item-name").value.trim();
@@ -1858,15 +2170,24 @@
           days = ALL_DAYS.filter(function (d) { return days.indexOf(d) !== -1; });
           if (!days.length) { showToast("請至少選一天"); return; }
         }
+        var goalType = "", goal = 0;
+        if (isP) {
+          goalType = $id("item-goal-type").value;
+          goal = Math.round(num(parseFloat($id("item-goal").value), 0));
+          if (goalType && goal <= 0) { showToast("請輸入每週目標的數字，或選「不設目標」"); return; }
+          if (goalType === "days") goal = clamp(goal, 1, 7);
+          if (goalType === "min") goal = clamp(goal, 1, 10080);
+          if (!goalType) goal = 0;
+        }
         if (x) {
           x.name = name; x.emoji = emoji; x.updatedAt = now;
-          if (isP) x.color = $id("item-color").value; else x.days = days;
+          if (isP) { x.color = $id("item-color").value; x.goalType = goalType; x.goal = goal; } else x.days = days;
         } else {
           var live = isP ? liveProjects() : liveHabits();
           if (live.length >= (isP ? MAX_PROJECTS : MAX_HABITS)) { showToast("已達上限"); return; }
           var maxOrder = list.reduce(function (m, i) { return Math.max(m, i.order); }, -1);
           var item = { id: uid(isP ? "p" : "h"), name: name, emoji: emoji, order: maxOrder + 1, createdAt: now, archivedAt: 0, updatedAt: now, deletedAt: 0 };
-          if (isP) item.color = $id("item-color").value; else item.days = days;
+          if (isP) { item.color = $id("item-color").value; item.goalType = goalType; item.goal = goal; } else item.days = days;
           list.push(isP ? normalizeProject(item, list.length) : normalizeHabit(item, list.length));
         }
         closeModal("modal-item");
@@ -1904,6 +2225,39 @@
         if (!ok) return;
         x.deletedAt = stamp(); x.updatedAt = x.deletedAt;
         await commit("已刪除「" + x.name + "」");
+      }
+
+      // ==================== v1.2：主畫面圖示徽章 ====================
+      function badgeEnabled() { try { return localStorage.getItem(LS_BADGE_KEY) !== "0"; } catch (e) { return true; } }
+      function badgeSupported() { return typeof navigator.setAppBadge === "function"; }
+      function isStandalone() { return Boolean((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone); }
+      function isAppleMobile() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+      function pendingHabitCount() {
+        var today = logicalToday();
+        return countedHabits(today).filter(function (h) { return !isHabitDone(today, h.id); }).length;
+      }
+      function updateBadge() {
+        if (!badgeSupported() || !appReady) return;
+        var n = badgeEnabled() ? pendingHabitCount() : 0;
+        try {
+          var pr = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+          if (pr && pr.catch) pr.catch(function () {});
+        } catch (e) {}
+      }
+      function renderBadgeSettings() {
+        var cb = $id("badge-enabled"), st = $id("badge-status"), btn = $id("badge-perm-btn");
+        if (!cb || !st) return;
+        cb.checked = badgeEnabled();
+        var perm = typeof Notification !== "undefined" ? Notification.permission : "n/a";
+        var txt, ok = false, showBtn = false;
+        if (!badgeSupported()) txt = isAppleMobile() && !isStandalone() ? "請從主畫面的「日日推進」圖示開啟 App，才能使用徽章。" : "這個瀏覽器不支援圖示徽章（iPhone / iPad 需要 iOS 16.4 以上，並從主畫面開啟）。";
+        else if (!cb.checked) txt = "已關閉。";
+        else if (perm === "granted" || perm === "n/a") { ok = true; txt = "✓ 已啟用：目前顯示 " + pendingHabitCount() + "（今天還沒完成的習慣）"; }
+        else if (perm === "denied") txt = "通知權限被拒絕，徽章無法顯示。請到 iPhone / iPad 的「設定 → 通知 → 日日推進」開啟「允許通知」和「標記」。";
+        else { txt = "還需要允許通知權限，徽章才會出現。"; showBtn = true; }
+        st.textContent = txt;
+        st.className = "badge-status" + (ok ? " ok" : "");
+        if (btn) btn.style.display = showBtn ? "" : "none";
       }
 
       // ==================== GitHub 同步設定 ====================
@@ -1996,9 +2350,9 @@
         return err instanceof TypeError && /load failed|failed to fetch|network|connection/i.test(String(err.message || ""));
       }
       function ghRepoBase() { return "https://api.github.com/repos/" + encodeURIComponent(ghCfg.owner) + "/" + encodeURIComponent(ghCfg.repo); }
-      function ghContentsUrl(withRef) {
+      function ghContentsUrl(withRef, ref) {
         return ghRepoBase() + "/contents/" + ghCfg.path.split("/").map(encodeURIComponent).join("/") +
-          (withRef ? "?ref=" + encodeURIComponent(ghCfg.branch || "main") : "");
+          (withRef ? "?ref=" + encodeURIComponent(ref || ghCfg.branch || "main") : "");
       }
       function ghHeaders(accept) { return { "Authorization": "Bearer " + ghCfg.token, "Accept": accept || "application/vnd.github+json" }; }
       async function ghError(r, action) {
@@ -2020,8 +2374,8 @@
         }
         return new Error(action + "失敗 (" + r.status + ")" + tail);
       }
-      async function ghGetMeta() {
-        var r = await ghFetch(ghContentsUrl(true), { headers: ghHeaders("application/vnd.github.object+json"), cache: "no-store" }, 30000);
+      async function ghGetMeta(ref) {
+        var r = await ghFetch(ghContentsUrl(true, ref), { headers: ghHeaders("application/vnd.github.object+json"), cache: "no-store" }, 30000);
         if (r.status === 404) {
           // 區分「檔案還不存在」與「儲存庫不存在／無權限」
           var rr = await ghFetch(ghRepoBase(), { headers: ghHeaders(), cache: "no-store" }, 30000);
@@ -2033,8 +2387,8 @@
         if (!j || (j.type && j.type !== "file")) throw new Error("同步路徑不是檔案，請確認「同步檔案路徑」設定");
         return { exists: true, sha: j.sha, size: num(j.size, 0), content: (j.encoding === "base64" && typeof j.content === "string") ? j.content : "" };
       }
-      async function ghFetchFile() {
-        var meta = await ghGetMeta();
+      async function ghFetchFile(ref) {
+        var meta = await ghGetMeta(ref);
         if (!meta.exists) return { exists: false, sha: null, data: null, needsRewrite: true };
         var rawText;
         if (meta.content && meta.content.trim()) rawText = new TextDecoder("utf-8").decode(fromB64(meta.content));
@@ -2125,6 +2479,177 @@
           syncErrorMsg = err && err.message ? err.message : "同步失敗";
           updateSyncUI();
           showToast("⚠️ 同步失敗：" + syncErrorMsg);
+        }
+      }
+
+      // ==================== v1.2：雲端版本還原 ====================
+      var verList = [], verPage = 0, verMore = false, verLoading = false, verError = "", verPreview = null, verPreviewing = "";
+      async function ghListVersions(page) {
+        var url = ghRepoBase() + "/commits?per_page=100&page=" + page + "&path=" + encodeURIComponent(ghCfg.path) + "&sha=" + encodeURIComponent(ghCfg.branch || "main");
+        var r = await ghFetch(url, { headers: ghHeaders(), cache: "no-store" }, 30000);
+        if (r.status === 409) return { items: [], more: false };   // 空的儲存庫
+        if (!r.ok) throw await ghError(r, "讀取雲端版本");
+        var arr = await r.json();
+        var items = (Array.isArray(arr) ? arr : []).map(function (c) {
+          var who = (c && c.commit && (c.commit.committer || c.commit.author)) || {};
+          return { sha: c.sha, at: Date.parse(who.date) || 0 };
+        }).filter(function (x) { return x.sha; });
+        return { items: items, more: /rel="next"/.test(r.headers.get("link") || "") };
+      }
+      async function loadVersions(reset) {
+        if (verLoading) return;
+        if (!navigator.onLine) { verError = "目前離線，連線後才能讀取雲端版本"; renderVersions(); return; }
+        if (reset) { verList = []; verPage = 0; verMore = false; verPreview = null; }
+        verLoading = true; verError = ""; renderVersions();
+        try {
+          var res = await ghListVersions(verPage + 1);
+          verPage++; verList = verList.concat(res.items); verMore = res.more;
+        } catch (err) { verError = err && err.message ? err.message : "讀取失敗"; }
+        finally { verLoading = false; renderVersions(); }
+      }
+      function fmtVerTime(ts) { return new Date(ts).toLocaleString("zh-TW", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+      function datasetSummary(ds) {
+        var days = Object.keys(ds.days).filter(function (k) {
+          var d = ds.days[k];
+          return d.wake.t || d.sleep.t || d.note.v || Object.keys(d.p).some(function (x) { return entryHasProgress(d.p[x]); }) || Object.keys(d.h).some(function (x) { return d.h[x].done; });
+        }).sort();
+        return {
+          projects: ds.projects.filter(function (p) { return !p.deletedAt && !p.archivedAt; }).length,
+          archived: ds.projects.filter(function (p) { return !p.deletedAt && p.archivedAt; }).length,
+          habits: ds.habits.filter(function (h) { return !h.deletedAt && !h.archivedAt; }).length,
+          days: days.length, last: days.length ? days[days.length - 1] : ""
+        };
+      }
+      function summaryLine(sm) {
+        return "計畫 <strong>" + sm.projects + "</strong> 個" + (sm.archived ? "（封存 " + sm.archived + "）" : "") + "、習慣 <strong>" + sm.habits + "</strong> 個、有紀錄 <strong>" + sm.days + "</strong> 天" +
+          (sm.last ? "，最後一筆在 " + formatDateZh(sm.last) : "");
+      }
+      // 預覽時列出差異：哪些計畫／習慣只在一邊、有幾天的紀錄不同
+      function dayContentKey(d) {
+        if (!d) return "";
+        var o = { w: d.wake.t, s: d.sleep.t, n: d.note.v, p: {}, h: {} };
+        Object.keys(d.p).forEach(function (k) { var e = d.p[k]; if (entryHasProgress(e) || e.note) o.p[k] = [e.adv, e.min, e.note]; });
+        Object.keys(d.h).forEach(function (k) { var e = d.h[k]; if (e.done || e.skip) o.h[k] = [e.done, e.skip]; });
+        var empty = !o.w && !o.s && !o.n && !Object.keys(o.p).length && !Object.keys(o.h).length;
+        return empty ? "" : canonicalJson(o);
+      }
+      function versionDiffHtml(oldDs, curDs) {
+        var names = function (list) { var m = {}; list.forEach(function (x) { if (!x.deletedAt) m[x.id] = (x.emoji ? x.emoji + " " : "") + x.name; }); return m; };
+        var lines = [];
+        [["計畫", "projects"], ["習慣", "habits"]].forEach(function (pair) {
+          var a = names(oldDs[pair[1]]), b = names(curDs[pair[1]]);
+          var back = Object.keys(a).filter(function (k) { return !b[k]; }).map(function (k) { return escHtml(a[k]); });
+          var gone = Object.keys(b).filter(function (k) { return !a[k]; }).map(function (k) { return escHtml(b[k]); });
+          if (back.length) lines.push('<li class="diff-add">會恢復的' + pair[0] + '：' + back.join("、") + '</li>');
+          if (gone.length) lines.push('<li class="diff-del">會移除的' + pair[0] + '：' + gone.join("、") + '</li>');
+        });
+        var dates = {}, changed = [];
+        Object.keys(oldDs.days).concat(Object.keys(curDs.days)).forEach(function (k) { dates[k] = true; });
+        Object.keys(dates).sort().forEach(function (k) { if (dayContentKey(oldDs.days[k]) !== dayContentKey(curDs.days[k])) changed.push(k); });
+        if (changed.length) lines.push('<li>有 <strong>' + changed.length + '</strong> 天的紀錄會改變：' + changed.slice(-6).map(formatDateShort).join("、") + (changed.length > 6 ? " 等" : "") + '</li>');
+        if (!lines.length) return '<div class="ver-line">這個版本和目前資料的內容相同，不需要還原。</div>';
+        return '<ul class="ver-diff">' + lines.join("") + '</ul>';
+      }
+      function renderVersions() {
+        var body = $id("ver-body"); if (!body) return;
+        var html = "";
+        if (verPreview) {
+          var oldDs = normalizeDataset(verPreview.data);
+          var a = datasetSummary(oldDs), b = datasetSummary(state);
+          html += '<div class="ver-preview"><div style="font-weight:800;margin-bottom:6px;">🕘 ' + fmtVerTime(verPreview.at) + ' 的版本</div>' +
+            '<div class="ver-line">這個版本：' + summaryLine(a) + '</div>' +
+            '<div class="ver-line">目前資料：' + summaryLine(b) + '</div>' +
+            '<div style="font-weight:800;margin-top:8px;">還原後的變化</div>' + versionDiffHtml(oldDs, state) +
+            '<div class="btn-row" style="margin:10px 0 0;"><button type="button" class="btn" data-action="ver-back">← 返回列表</button>' +
+            '<button type="button" class="btn btn-danger" data-action="ver-restore">↩️ 還原到這個版本</button></div></div>';
+          body.innerHTML = html; return;
+        }
+        if (verError) html += '<div class="repo-alert danger">⚠️ ' + escHtml(verError) + '</div>';
+        var list = verList;
+        if ($id("ver-daily") && $id("ver-daily").checked) {
+          var seen = {};
+          list = list.filter(function (v) { var k = dateToStr(new Date(v.at)); if (seen[k]) return false; seen[k] = true; return true; });
+        }
+        if (!list.length && !verLoading && !verError) html += '<div class="empty">雲端還沒有任何版本。</div>';
+        var lastDate = "";
+        list.forEach(function (v) {
+          var dk = dateToStr(new Date(v.at));
+          if (dk !== lastDate) { html += '<div class="ver-date">' + formatDateZh(dk) + '</div>'; lastDate = dk; }
+          var isLatest = verList.length && v.sha === verList[0].sha;
+          html += '<div class="ver-row"><span class="vt">' + new Date(v.at).toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" }) +
+            (isLatest ? ' <span class="badge badge-indigo">目前</span>' : "") + '</span>' +
+            '<button type="button" class="btn btn-xs btn-soft" data-action="ver-preview" data-sha="' + v.sha + '" data-at="' + v.at + '"' + (verPreviewing ? " disabled" : "") + '>' + (verPreviewing === v.sha ? "解密中..." : "預覽") + '</button></div>';
+        });
+        if (verLoading) html += '<div class="meta" style="padding:10px 0;">↻ 正在向 GitHub 讀取版本...</div>';
+        else if (verMore) html += '<button type="button" class="btn btn-soft btn-block btn-sm" style="margin-top:10px;" data-action="ver-more">載入更早的版本</button>';
+        body.innerHTML = html;
+      }
+      async function previewVersion(sha, at) {
+        if (verPreviewing) return;
+        verPreviewing = sha; verError = ""; renderVersions();
+        try {
+          var f = await ghFetchFile(sha);
+          if (!f.exists || !f.data) throw new Error("這個版本裡沒有同步檔");
+          verPreview = { sha: sha, at: at, data: f.data };
+        } catch (err) {
+          var m = err && err.message ? err.message : "讀取失敗";
+          verError = /解密失敗/.test(m) ? "這個版本無法用目前的加密密碼解開（可能是更換密碼前的版本）" : m;
+        } finally { verPreviewing = ""; renderVersions(); }
+      }
+      // 還原＝把舊版本的內容當成「現在的新修改」：每個欄位都蓋上新的時間戳，
+      // 舊版本沒有的項目改成刪除或清空，這樣其他裝置同步時也會跟著回到舊版本
+      function buildRestoredDataset(oldRaw, curRaw) {
+        var O = normalizeDataset(oldRaw), C = normalizeDataset(curRaw), T = stamp();
+        var out = emptyDataset();
+        ["projects", "habits"].forEach(function (key) {
+          var map = {};
+          O[key].forEach(function (x) { var y = clone(x); y.updatedAt = T; if (y.deletedAt) y.deletedAt = T; map[y.id] = y; });
+          C[key].forEach(function (x) { if (map[x.id]) return; var y = clone(x); y.updatedAt = T; y.deletedAt = T; map[y.id] = y; });
+          out[key] = Object.keys(map).map(function (k) { return map[k]; });
+        });
+        var dates = {};
+        Object.keys(O.days).forEach(function (d) { dates[d] = true; });
+        Object.keys(C.days).forEach(function (d) { dates[d] = true; });
+        Object.keys(dates).forEach(function (date) {
+          var od = O.days[date] || emptyDay(), cd = C.days[date] || emptyDay(), m = emptyDay();
+          m.wake = { t: od.wake.t, u: T }; m.sleep = { t: od.sleep.t, u: T }; m.note = { v: od.note.v, u: T };
+          var pids = {}; Object.keys(od.p).concat(Object.keys(cd.p)).forEach(function (k) { pids[k] = true; });
+          Object.keys(pids).forEach(function (k) { var e = od.p[k]; m.p[k] = e ? { adv: e.adv, min: e.min, note: e.note, u: T } : { adv: false, min: 0, note: "", u: T }; });
+          var hids = {}; Object.keys(od.h).concat(Object.keys(cd.h)).forEach(function (k) { hids[k] = true; });
+          Object.keys(hids).forEach(function (k) { var e = od.h[k]; m.h[k] = e ? { done: e.done, skip: e.skip, u: T } : { done: false, skip: false, u: T }; });
+          out.days[date] = m;
+        });
+        var wks = {};
+        Object.keys(O.weeks).concat(Object.keys(C.weeks)).forEach(function (k) { wks[k] = true; });
+        Object.keys(wks).forEach(function (k) { var w = O.weeks[k]; out.weeks[k] = w ? { good: w.good, next: w.next, u: T } : { good: "", next: "", u: T }; });
+        out.timer = clone(C.timer);   // 計時器維持目前狀態
+        out.settings = { boundaryHour: O.settings.boundaryHour, ratioGoal: O.settings.ratioGoal, u: T };
+        return normalizeDataset(out);
+      }
+      async function restoreVersion() {
+        if (!verPreview) return;
+        var when = fmtVerTime(verPreview.at);
+        var ok = await askConfirm("還原到 " + when + "？",
+          "<strong>所有同步的裝置</strong>都會回到這個時間點的資料，這個版本之後新增的計畫、習慣和紀錄都會被移除。<br>" +
+          "還原本身也會存成一個新的雲端版本；如果還原錯了，可以再到這裡選「還原前」的版本救回來。", "還原", true);
+        if (!ok) return;
+        if (syncStatus === "syncing") { showToast("正在同步中，請稍後再試"); return; }
+        try {
+          showToast("↻ 正在還原...");
+          var remote = await ghFetchFile();   // 先取得雲端最新資料，確保其他裝置的新項目也會一併處理
+          var current = mergeDatasets(state, remote.data);
+          state = buildRestoredDataset(verPreview.data, current);
+          if (isTimerRunning() && !findProject(state.timer.pid)) state.timer = { pid: "", start: 0, date: "", u: stamp() };
+          await saveState();
+          verPreview = null;
+          closeModal("modal-versions");
+          renderAll();
+          localEditSeq++;
+          ghCfg.pendingChanges = true; saveGhCfg();
+          await syncWithGitHub(false, true);
+          showToast(syncStatus === "synced" ? "✓ 已還原到 " + when + "，其他裝置下次同步時會跟著更新" : "已在這台裝置還原，連上 GitHub 後會自動上傳");
+        } catch (err) {
+          showToast("⚠️ 還原失敗：" + (err && err.message ? err.message : err) + "（資料沒有變動）");
         }
       }
 
@@ -2302,7 +2827,8 @@
             .concat(projs.map(function (p) { var e = d.p[p.id]; return e ? e.min : ""; }))
             .concat(habits.map(function (h) {
               if (h.days.indexOf(weekdayOf(date)) === -1) return "";
-              return d.h[h.id] && d.h[h.id].done ? 1 : 0;
+              if (d.h[h.id] && d.h[h.id].done) return 1;
+              return d.h[h.id] && d.h[h.id].skip ? "休" : 0;
             }))
             .concat([d.note.v]);
           rows.push(row.map(csvCell).join(","));
@@ -2329,7 +2855,7 @@
             case "date-prev": setActiveDate(shiftDate(activeDate, -1)); break;
             case "date-next": setActiveDate(shiftDate(activeDate, 1)); break;
             case "date-today": setActiveDate(logicalToday()); break;
-            case "goto-date": setActiveDate(el.getAttribute("data-date")); break;
+            case "goto-date": if (currentView === "stats") switchView("today"); setActiveDate(el.getAttribute("data-date")); break;
             case "open-calendar": openCalendar(); break;
             case "cal-month": {
               var tg = el.getAttribute("data-target"), dir = Number(el.getAttribute("data-dir"));
@@ -2348,6 +2874,13 @@
               setActiveDate(pd);
               break;
             }
+            case "stats-mode": statsMode = el.getAttribute("data-mode") === "week" ? "week" : "trend"; $id("app-scroll").scrollTop = 0; renderStats(); break;
+            case "review-week": {
+              var nw = shiftDate(reviewWeek, 7 * Number(el.getAttribute("data-dir")));
+              if (nw > weekStart(logicalToday())) break;
+              reviewWeek = nw; renderStats(); break;
+            }
+            case "open-review": statsMode = "week"; reviewWeek = el.getAttribute("data-week") || ""; switchView("stats"); break;
             case "stats-range": statsRange = Number(el.getAttribute("data-n")) || 30; renderStats(); break;
             case "set-now": {
               var f = el.getAttribute("data-field");
@@ -2381,8 +2914,26 @@
             }
             case "toggle-habit": {
               var hd = dayOf(activeDate), cur = hd.h[id];
-              hd.h[id] = { done: !(cur && cur.done), u: stamp() };
+              if (el.getAttribute("data-mode") === "skip") {
+                if (cur && cur.done) { showToast("這個習慣已經做到了，不需要標休息"); break; }
+                var wasSkip = Boolean(cur && cur.skip && !cur.done);
+                hd.h[id] = { done: false, skip: !wasSkip, u: stamp() };
+              } else hd.h[id] = { done: !(cur && cur.done), skip: false, u: stamp() };
               await commit();
+              break;
+            }
+            case "skip-mode": habitSkipMode = !habitSkipMode; renderHabits(); break;
+            case "skip-all": {
+              var on = el.getAttribute("data-on") === "1", sd = dayOf(activeDate), changed = 0;
+              habitsForDate(activeDate).forEach(function (h) {
+                var ce = sd.h[h.id];
+                if (ce && ce.done) return;               // 已做到的保留
+                var isSk = Boolean(ce && ce.skip);
+                if (isSk !== on) { sd.h[h.id] = { done: false, skip: on, u: stamp() }; changed++; }
+              });
+              if (!changed) break;
+              habitSkipMode = false;
+              await commit(on ? "🛌 已把今天沒做的習慣標成休息日" : "↩️ 已取消休息日");
               break;
             }
             case "open-item": openItem(kind, id); break;
@@ -2432,6 +2983,20 @@
               break;
             }
             case "check-repo-usage": checkRepoUsage(false); break;
+            case "open-versions":
+              if (!isGhConfigured()) { showToast("請先完成同步設定"); break; }
+              openModal("modal-versions"); loadVersions(true); break;
+            case "ver-more": loadVersions(false); break;
+            case "ver-preview": previewVersion(el.getAttribute("data-sha"), Number(el.getAttribute("data-at"))); break;
+            case "ver-back": verPreview = null; renderVersions(); break;
+            case "ver-restore": await restoreVersion(); break;
+            case "badge-permission": {
+              if (typeof Notification === "undefined" || !Notification.requestPermission) { showToast("這個瀏覽器無法要求通知權限"); break; }
+              try { await Notification.requestPermission(); } catch (err) {}
+              renderBadgeSettings(); updateBadge();
+              showToast(Notification.permission === "granted" ? "✓ 已允許，圖示徽章會顯示未完成的習慣數" : "沒有取得權限，徽章不會顯示");
+              break;
+            }
             case "export-json": exportJson(); break;
             case "export-csv": exportCsv(); break;
             case "trigger-import": $id("json-file-input").value = ""; $id("json-file-input").click(); break;
@@ -2468,6 +3033,14 @@
           var t = e.target;
           if (notReady()) return;
           if (t.id === "date-input") { if (isValidDate(t.value)) setActiveDate(t.value); return; }
+          if (t.id === "ver-daily") { renderVersions(); return; }
+          if (t.id === "badge-enabled") {
+            try { localStorage.setItem(LS_BADGE_KEY, t.checked ? "1" : "0"); } catch (err) {}
+            renderBadgeSettings(); updateBadge();
+            if (t.checked && typeof Notification !== "undefined" && Notification.permission === "default" && badgeSupported()) showToast("請按「允許顯示徽章」");
+            return;
+          }
+          if (t.id === "item-goal-type") { syncGoalInput(); if (t.value) $id("item-goal").focus(); return; }
           if (t.matches && t.matches("[data-time-field]")) {
             var f = t.getAttribute("data-time-field");
             var v = t.value ? t.value.slice(0, 5) : "";
@@ -2516,6 +3089,14 @@
             return;
           }
           if (f.id === "item-form") { await saveItem(); return; }
+          if (f.id === "week-form") {
+            var ws = reviewWeek;
+            state.weeks[ws] = { good: $id("week-good").value.slice(0, 1000), next: $id("week-next").value.slice(0, 1000), u: stamp() };
+            delete weekDraft[ws];
+            document.activeElement && document.activeElement.blur && document.activeElement.blur();
+            await commit("✓ 已儲存 " + weekRangeText(ws) + " 的回顧");
+            return;
+          }
           if (f.id === "general-form") {
             state.settings = {
               boundaryHour: clamp(parseInt($id("set-boundary").value, 10) || 0, 0, 6),
@@ -2542,11 +3123,18 @@
           }
         });
 
+        document.addEventListener("input", function (e) {
+          var t = e.target;
+          if (t.id === "week-good" || t.id === "week-next") {
+            if (!weekDraft[reviewWeek]) weekDraft[reviewWeek] = {};
+            weekDraft[reviewWeek][t.id === "week-good" ? "good" : "next"] = t.value;
+          }
+        });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(function (m) { closeModal(m.id); });
         });
         document.addEventListener("visibilitychange", function () {
-          if (document.visibilityState !== "visible") return;
+          if (document.visibilityState !== "visible") { updateBadge(); return; }
           slowTick();
           if (isGhConfigured() && ghCfg.autoSync !== false && navigator.onLine && Date.now() - lastPullAttemptAt > 30000) syncWithGitHub(false, true);
         });
@@ -2622,6 +3210,9 @@
       window.__DP_TEST__ = {
         normalizeDataset: normalizeDataset, mergeDatasets: mergeDatasets, canonicalJson: canonicalJson,
         encryptPayload: encryptPayload, decryptPayload: decryptPayload, dayStats: dayStats,
+        buildRestoredDataset: buildRestoredDataset, goalProgress: function (pid, date) { return goalProgress(findProject(pid), date); },
+        habitStreak: function (hid, date) { return habitStreak(findHabit(hid), date); }, bestStreak: function (hid) { return bestStreak(findHabit(hid)); },
+        pendingHabitCount: function () { return pendingHabitCount(); },
         getState: function () { return state; }, setState: function (s) { state = normalizeDataset(s); renderAll(); }
       };
     })();
