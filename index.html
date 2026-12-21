@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="日日推進" />
+  <meta name="theme-color" content="#312e81" />
+  <title>日日推進 — 重要計畫與習慣追蹤</title>
+  <script>
+    // 偵測 iOS 主畫面獨立模式，並以 canvas 產生 180/192/512 PNG 圖示與動態 Manifest
+    (function bootstrapIconsAndShell() {
+      try {
+        if ((window.navigator && window.navigator.standalone) ||
+            (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)) {
+          document.documentElement.classList.add("ios-standalone");
+        }
+        function drawBrandPng(size) {
+          var c = document.createElement("canvas");
+          c.width = size; c.height = size;
+          var ctx = c.getContext("2d");
+          if (!ctx) return "";
+          var g = ctx.createLinearGradient(0, 0, size, size);
+          g.addColorStop(0, "#312e81");
+          g.addColorStop(0.55, "#4f46e5");
+          g.addColorStop(1, "#818cf8");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, size, size);
+          var cx = size * 0.5, cy = size * 0.52, r = size * 0.32;
+          ctx.lineCap = "round";
+          // 底環
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.lineWidth = size * 0.07;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          // 進度環
+          ctx.strokeStyle = "#fde68a";
+          ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI * 0.95); ctx.stroke();
+          // 向上箭頭
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = size * 0.06;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + size * 0.15);
+          ctx.lineTo(cx, cy - size * 0.13);
+          ctx.moveTo(cx - size * 0.11, cy - size * 0.02);
+          ctx.lineTo(cx, cy - size * 0.13);
+          ctx.lineTo(cx + size * 0.11, cy - size * 0.02);
+          ctx.stroke();
+          return c.toDataURL("image/png");
+        }
+        var png180 = drawBrandPng(180), png192 = drawBrandPng(192), png512 = drawBrandPng(512);
+        window.__APP_ICON_180__ = png180;
+        if (png180) {
+          var l1 = document.createElement("link");
+          l1.rel = "apple-touch-icon"; l1.sizes = "180x180"; l1.href = png180;
+          document.head.appendChild(l1);
+          var l2 = document.createElement("link");
+          l2.rel = "icon"; l2.type = "image/png"; l2.href = png192;
+          document.head.appendChild(l2);
+        }
+        var manifest = {
+          name: "日日推進 — 重要計畫與習慣追蹤",
+          short_name: "日日推進",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#312e81",
+          icons: [
+            { src: png192, sizes: "192x192", type: "image/png" },
+            { src: png512, sizes: "512x512", type: "image/png" }
+          ]
+        };
+        var ml = document.createElement("link");
+        ml.rel = "manifest";
+        ml.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        document.head.appendChild(ml);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-bg: #eef2ff;
+      --primary-border: #c7d2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-soft: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; height: 100dvh; overflow: hidden; margin: 0; padding: 0;
+      display: flex; flex-direction: column; background: #ffffff; color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      line-height: 1.45; -webkit-font-smoothing: antialiased;
+    }
+    @media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
+    html.ios-standalone, html.ios-standalone body { height: 100vh; }
+
+    .app-header {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #312e81 0%, #3730a3 55%, #4f46e5 100%);
+      color: #fff; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(49, 46, 129, 0.25); z-index: 20;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.22); background: #312e81; }
+    .header-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; }
+    .header-sub { font-size: 11px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sync-pill {
+      border: 1px solid rgba(255,255,255,0.34); background: rgba(255,255,255,0.14); color: #fff;
+      border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      font-family: inherit; white-space: nowrap;
+    }
+    .sync-pill.synced { background: rgba(34,197,94,0.28); border-color: rgba(134,239,172,0.65); }
+    .sync-pill.dirty { background: rgba(245,158,11,0.32); border-color: rgba(253,224,71,0.7); }
+    .sync-pill.error { background: rgba(239,68,68,0.36); border-color: rgba(252,165,165,0.75); }
+    .ver-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26); color: #eef2ff; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+
+    .app-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; background: var(--bg); width: 100%; }
+    #error-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #fee2e2; color: #991b1b; border-bottom: 1px solid #fca5a5; padding: 8px 14px; font-size: 12px; font-weight: 700; }
+    #error-banner button { border: none; background: rgba(153,27,27,0.12); color: #991b1b; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    main { width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 12px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .bottom-nav { flex-shrink: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); width: 100%; z-index: 20; }
+    .bottom-nav-inner { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; position: relative; }
+    .nav-btn .nav-ico { font-size: 19px; line-height: 1.1; padding: 2px 10px; border-radius: 999px; transition: background 0.15s ease; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .nav-ico { background: #e0e7ff; }
+    .nav-dot { position: absolute; top: 2px; right: calc(50% - 22px); width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: none; }
+    .nav-dot.show { display: block; }
+
+    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid rgba(226,232,240,0.88); }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 800; margin-bottom: 10px; flex-wrap: wrap; }
+    .meta { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .hint { font-size: 12.5px; color: var(--text-soft); background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+    .empty { text-align: center; padding: 18px 10px; color: var(--muted); font-size: 13px; }
+    .empty .big { font-size: 30px; margin-bottom: 6px; }
+
+    .date-bar { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 8px 10px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .date-nav-btn { width: 40px; height: 42px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 800; color: var(--text); cursor: pointer; flex-shrink: 0; }
+    .date-display-wrap { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 10px; overflow: hidden; background: #fff; font-family: inherit; color: var(--text); cursor: pointer; }
+    .date-display-wrap .cal-ico { font-size: 14px; flex-shrink: 0; }
+    .date-display-text { font-size: 15px; font-weight: 700; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .date-display-wrap input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: none; margin: 0; padding: 0; }
+    .date-today-btn { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--primary-border); background: var(--primary-bg); color: var(--primary-dark); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+    .date-today-btn[disabled] { opacity: 0.45; }
+
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .badge-indigo { background: #e0e7ff; color: #3730a3; }
+    .badge-green { background: var(--green-bg); color: #166534; }
+    .badge-amber { background: var(--amber-bg); color: #92400e; }
+    .badge-red { background: var(--red-bg); color: #991b1b; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.12s ease; text-decoration: none; }
+    .btn:active { opacity: 0.75; }
+    .btn[disabled] { opacity: 0.45; pointer-events: none; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-dark); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+    .btn-block { width: 100%; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .form-group { margin-bottom: 10px; min-width: 0; }
+    .form-group label, .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-soft); margin-bottom: 4px; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%; height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 11px;
+      font-size: 16px; font-family: inherit; color: var(--text); background: #fff; outline: none;
+    }
+    textarea { height: auto; padding: 9px 11px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-soft); }
+    .check-row input { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-toggle { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; border: none; background: none; font-size: 16px; cursor: pointer; }
+
+    .prog-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; background: var(--primary); }
+    .prog-fill.green { background: var(--green); }
+    .prog-fill.amber { background: var(--amber); }
+    .prog-fill.red { background: var(--red); }
+
+    /* 今日：投入比例 */
+    .hero { background: linear-gradient(135deg, #eef2ff, #f5f3ff); border: 1px solid var(--primary-border); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hero-label { font-size: 13px; font-weight: 800; color: var(--primary-dark); }
+    .hero-num { font-size: 44px; font-weight: 900; color: var(--primary-dark); line-height: 1.05; letter-spacing: -1px; }
+    .hero-num small { font-size: 20px; font-weight: 800; margin-left: 2px; }
+    .hero-sub { font-size: 13px; color: var(--text-soft); margin: 6px 0 8px; }
+    .hero-sub b { color: var(--text); }
+
+    /* 作息 */
+    .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .routine-tile { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+    .routine-tile .rt-label { font-size: 12.5px; font-weight: 800; color: var(--text-soft); }
+    .time-wrap { position: relative; height: 46px; border-radius: 10px; background: #fff; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .time-wrap .time-big { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; pointer-events: none; }
+    .time-wrap .time-big.empty { color: #94a3b8; font-size: 18px; font-weight: 700; }
+    .time-wrap input[type="time"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; font-size: 16px; cursor: pointer; }
+    .rt-actions { display: flex; gap: 6px; }
+    .rt-actions .btn { flex: 1; }
+
+    /* 計時中 */
+    .timer-card { background: linear-gradient(135deg, #312e81, #4f46e5); color: #fff; border: none; }
+    .timer-card .meta { color: #c7d2fe; }
+    .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .timer-elapsed { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+    .timer-name { font-size: 15px; font-weight: 800; }
+
+    /* 計畫列 */
+    .proj-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
+    .proj-row:last-child { border-bottom: none; }
+    .proj-row.running { background: #eef2ff; margin: 0 -14px; padding: 11px 14px; }
+    .proj-color { width: 6px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
+    .proj-main { flex: 1; min-width: 0; cursor: pointer; }
+    .proj-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .proj-sub { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 2px; }
+    .proj-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+    .adv-chip { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .adv-chip.on { background: var(--green-bg); border-color: #86efac; color: #166534; }
+    .timer-btn { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--primary-border); background: var(--primary-bg); color: var(--primary-dark); font-size: 15px; font-weight: 900; cursor: pointer; }
+    .timer-btn.stop { background: var(--red); border-color: var(--red); color: #fff; }
+    .live-time { font-variant-numeric: tabular-nums; color: var(--primary-dark); font-weight: 800; }
+
+    .sum-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13.5px; }
+    .sum-row .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .sum-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+    .sum-row .val { font-weight: 800; color: var(--text-soft); white-space: nowrap; }
+
+    /* 習慣 */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .h-chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--text); }
+    .h-chip.done { background: var(--green-bg); border-color: #86efac; color: #166534; }
+    .habit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .habit-tile { position: relative; border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 12px 10px; min-height: 86px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--text); transition: transform 0.1s ease; }
+    .habit-tile:active { transform: scale(0.97); }
+    .habit-tile .ht-emoji { font-size: 22px; line-height: 1.1; }
+    .habit-tile .ht-name { font-size: 14px; font-weight: 800; margin-top: 4px; word-break: break-word; }
+    .habit-tile .ht-check { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #fff; }
+    .habit-tile .ht-streak { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    .habit-tile.done { border-color: #4ade80; background: #f0fdf4; }
+    .habit-tile.done .ht-check { background: var(--green); border-color: var(--green); }
+
+    /* 近 7 天 */
+    .week-row { display: grid; grid-template-columns: 64px 1fr 52px 46px; gap: 8px; align-items: center; font-size: 12.5px; padding: 5px 0; cursor: pointer; }
+    .week-row .wd { font-weight: 700; color: var(--text-soft); }
+    .week-row .wd.cur { color: var(--primary-dark); font-weight: 900; }
+    .week-row .pct { text-align: right; font-weight: 800; }
+    .week-row .hb { text-align: right; color: var(--muted); font-weight: 700; }
+
+    /* 管理清單 */
+    .mg-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .mg-row:last-child { border-bottom: none; }
+    .mg-row .mg-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mg-row .mg-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .mg-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 13px; cursor: pointer; color: var(--text-soft); font-family: inherit; }
+    .icon-btn[disabled] { opacity: 0.3; }
+    details.archived { margin-top: 8px; }
+    details.archived summary { font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 0; }
+
+    .palette { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+    .swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px #fff inset; }
+    .wd-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .wd-picker label { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; border: 1px solid var(--border); font-weight: 800; font-size: 14px; cursor: pointer; background: #fff; color: var(--muted); }
+    .wd-picker input { display: none; }
+    .wd-picker input:checked + span { color: #fff; }
+    .wd-picker label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .quick-add { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+
+    /* 同步 */
+    .sync-status-banner { border-radius: 10px; padding: 9px 11px; font-size: 12.5px; font-weight: 700; background: #f1f5f9; color: var(--text-soft); margin-bottom: 10px; }
+    .sync-status-banner.ok { background: var(--green-bg); color: #166534; }
+    .sync-status-banner.err { background: var(--red-bg); color: #991b1b; }
+    .sync-scope-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--text-soft); margin-bottom: 10px; line-height: 1.6; }
+    .repo-usage-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .repo-usage-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .repo-usage-body { font-size: 12.5px; color: var(--text-soft); }
+    .repo-usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .repo-usage-grid div { background: #f8fafc; border-radius: 8px; padding: 6px 8px; font-size: 11.5px; color: var(--muted); }
+    .repo-usage-grid strong { display: block; font-size: 14px; color: var(--text); }
+    .repo-alert { border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px; line-height: 1.55; }
+    .repo-alert.ok { background: var(--green-bg); color: #166534; }
+    .repo-alert.info { background: #e0f2fe; color: #075985; }
+    .repo-alert.warn { background: var(--amber-bg); color: #92400e; }
+    .repo-alert.danger { background: var(--red-bg); color: #991b1b; }
+    .repo-alert ol { margin: 4px 0 0; padding-left: 20px; }
+
+    /* Modal 與 Toast */
+    body.modal-open .app-scroll { overflow: hidden; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 18px 18px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgba(0,0,0,0.15); }
+    @media (min-width: 700px) { .modal-backdrop { align-items: center; } .modal-sheet { border-radius: 18px; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .modal-head h2 { font-size: 17px; margin: 0; font-weight: 800; }
+    .close-x { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; font-size: 15px; cursor: pointer; flex-shrink: 0; }
+    #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: rgba(15,23,42,0.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200; max-width: 88vw; text-align: center; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* 統計 */
+    .seg { display: flex; gap: 6px; }
+    .seg button { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 800; font-size: 13px; color: var(--text-soft); cursor: pointer; font-family: inherit; }
+    .seg button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .tile { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; min-width: 0; }
+    .tile .tl { font-size: 12px; color: var(--text-soft); font-weight: 700; }
+    .tile .tv { font-size: 24px; font-weight: 900; line-height: 1.2; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile .tv small { font-size: 13px; font-weight: 800; margin-left: 1px; }
+    .tile .td { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .chart { position: relative; width: 100%; }
+    .chart svg { display: block; overflow: visible; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--text-soft); font-weight: 700; margin-top: 6px; align-items: center; }
+    .chart-legend i { display: inline-block; vertical-align: middle; margin-right: 5px; }
+    .lg-bar { width: 10px; height: 10px; border-radius: 2px; }
+    .lg-dash { width: 16px; height: 0; border-top: 2px dashed #334155; }
+    .lg-line { width: 16px; height: 0; border-top: 2px solid #312e81; }
+    .dist-row { padding: 7px 0; }
+    .dist-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .dist-head .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .dist-head .nm .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dist-head .val { color: var(--text-soft); white-space: nowrap; font-size: 12.5px; }
+    .dist-track { height: 10px; background: #f1f5f9; border-radius: 0 4px 4px 0; overflow: hidden; }
+    .dist-fill { height: 100%; border-radius: 0 4px 4px 0; }
+    .hab-strip { display: grid; gap: 2px; margin-top: 5px; }
+    .hab-strip span { height: 12px; border-radius: 2px; background: #e2e8f0; }
+    .hab-strip span.done { background: #16a34a; }
+    .hab-strip span.off { background: transparent; border: 1px dashed #e2e8f0; }
+    .hab-strip span.na { background: transparent; }
+    .stat-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat-line div { background: #f8fafc; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .stat-line strong { display: block; font-size: 16px; color: var(--text); }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cal-nav strong { font-size: 15px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+    .cal-cell { border: 1px solid var(--border); border-radius: 9px; background: #fff; min-height: 46px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font-family: inherit; color: var(--text); }
+    .cal-cell .cd { font-size: 13px; font-weight: 800; line-height: 1.1; }
+    .cal-cell .cr { font-size: 10px; font-weight: 700; line-height: 1.1; color: var(--text-soft); min-height: 11px; }
+    .cal-cell.h0 { background: #f1f5f9; }
+    .cal-cell.h1 { background: #dcfce7; border-color: #dcfce7; }
+    .cal-cell.h2 { background: #bbf7d0; border-color: #bbf7d0; }
+    .cal-cell.h3 { background: #86efac; border-color: #86efac; }
+    .cal-cell.h4 { background: #4ade80; border-color: #4ade80; }
+    .cal-cell.h5 { background: #15803d; border-color: #15803d; color: #fff; }
+    .cal-cell.h5 .cr { color: #f0fdf4; }
+    .cal-cell.today { box-shadow: 0 0 0 2px var(--primary-dark) inset; }
+    .cal-cell.sel { outline: 3px solid var(--primary); outline-offset: 1px; }
+    .cal-cell[disabled] { opacity: 0.35; cursor: default; }
+    .cal-blank { min-height: 46px; }
+    .heat-legend { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 8px; flex-wrap: wrap; }
+    .heat-legend span.sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    table.data th, table.data td { padding: 5px 4px; border-bottom: 1px solid #f1f5f9; text-align: right; white-space: nowrap; }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data th { color: var(--muted); font-weight: 800; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    details.tbl summary { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); cursor: pointer; padding: 4px 0; }
+    #viz-tip { position: fixed; z-index: 300; display: none; background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; padding: 7px 10px; border-radius: 8px; white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25); max-width: 240px; }
+    code { background: #f1f5f9; border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <img id="brand-icon" class="brand-icon" alt="" />
+      <div style="min-width:0;">
+        <div class="header-title">日日推進</div>
+        <div class="header-sub">重要計畫與習慣追蹤</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" id="sync-pill" class="sync-pill" data-action="goto-sync">☁️ 未設定</button>
+      <span class="ver-pill" id="ver-pill">v1.1.0</span>
+    </div>
+  </header>
+  <div id="error-banner"><span id="error-text"></span><button type="button" data-action="dismiss-error">關閉</button></div>
+
+  <div class="app-scroll" id="app-scroll">
+    <main>
+      <div class="date-bar" id="date-bar">
+        <button type="button" class="date-nav-btn" data-action="date-prev" aria-label="前一天">◀</button>
+        <button type="button" class="date-display-wrap" data-action="open-calendar" aria-label="開啟月曆選擇日期">
+          <span class="date-display-text" id="date-display">—</span><span class="cal-ico">📅</span>
+        </button>
+        <button type="button" class="date-nav-btn" data-action="date-next" aria-label="後一天">▶</button>
+        <button type="button" class="date-today-btn" id="date-today-btn" data-action="date-today">今天</button>
+      </div>
+
+      <section id="view-today" class="view active"><div id="today-root"></div></section>
+      <section id="view-projects" class="view"><div id="projects-root"></div></section>
+      <section id="view-habits" class="view"><div id="habits-root"></div></section>
+      <section id="view-stats" class="view"><div id="stats-root"></div></section>
+
+      <section id="view-settings" class="view">
+        <div class="card">
+          <div class="card-title"><span>🎯 計畫管理</span><span class="meta" id="proj-count-meta"></span></div>
+          <div id="proj-manage"></div>
+          <button type="button" class="btn btn-soft btn-block" style="margin-top:8px;" data-action="open-item" data-kind="project">＋ 新增計畫</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>✅ 習慣管理</span><span class="meta" id="habit-count-meta"></span></div>
+          <div id="habit-manage"></div>
+          <button type="button" class="btn btn-soft btn-block" style="margin-top:8px;" data-action="open-item" data-kind="habit">＋ 新增習慣</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⚙️ 一般設定</span><span class="meta">會同步到所有裝置</span></div>
+          <form id="general-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="set-boundary">每日分界時間</label>
+                <select id="set-boundary">
+                  <option value="0">00:00（午夜）</option>
+                  <option value="1">01:00</option>
+                  <option value="2">02:00</option>
+                  <option value="3">03:00</option>
+                  <option value="4">04:00</option>
+                  <option value="5">05:00</option>
+                  <option value="6">06:00</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="set-goal">投入比例目標（%）</label>
+                <input type="number" id="set-goal" min="0" max="100" step="0.5" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="meta" style="margin:-4px 0 10px;line-height:1.5;">分界時間以前的紀錄算前一天。例如設 04:00，凌晨 1 點按「就寢」或打勾習慣，都會記在前一天。目標設 0 表示不設目標。</div>
+            <button type="submit" class="btn btn-primary btn-block">💾 儲存一般設定</button>
+          </form>
+        </div>
+
+        <div class="card" id="sync-card">
+          <div class="card-title"><span>☁️ GitHub 私人庫加密同步（iPhone ↔ iPad）</span></div>
+          <div id="sync-status-banner" class="sync-status-banner">☁️ 尚未設定 GitHub 私人庫同步</div>
+          <div id="sync-scope-box" class="sync-scope-box">統計載入中...</div>
+          <form id="gh-sync-form" autocomplete="off">
+            <div class="form-grid">
+              <div class="form-group"><label>GitHub 帳號 (Owner)</label><input type="text" id="gh-owner" placeholder="your-username" autocapitalize="off" spellcheck="false" /></div>
+              <div class="form-group"><label>私人儲存庫 (Private Repo)</label><input type="text" id="gh-repo" placeholder="daily-progress-data" autocapitalize="off" spellcheck="false" /></div>
+              <div class="form-group"><label>分支 (Branch)</label><input type="text" id="gh-branch" value="main" autocapitalize="off" spellcheck="false" /></div>
+              <div class="form-group"><label>同步檔案路徑</label><input type="text" id="gh-path" value="daily-progress-sync.json" autocapitalize="off" spellcheck="false" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Fine-grained PAT（只存在這台裝置）</label>
+                <div class="pw-wrap">
+                  <input type="password" id="gh-token" placeholder="github_pat_..." autocapitalize="off" spellcheck="false" />
+                  <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="gh-token" aria-label="顯示或隱藏權杖">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>端對端加密密碼（每台都要相同）</label>
+                <div class="pw-wrap">
+                  <input type="password" id="gh-pass" placeholder="自訂加密密碼" autocapitalize="off" spellcheck="false" />
+                  <button type="button" class="pw-toggle" data-action="toggle-pw" data-target="gh-pass" aria-label="顯示或隱藏密碼">👁️</button>
+                </div>
+              </div>
+            </div>
+            <label class="check-row" style="margin-bottom:10px;">
+              <input type="checkbox" id="gh-auto-sync" checked /> 自動雙向同步（開啟或切回 App 時拉取、編輯後 5 秒上傳）
+            </label>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">💾 儲存並同步</button>
+              <button type="button" class="btn btn-soft" data-action="sync-now">🔄 立即同步</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-soft" data-action="open-copy-pairing">📋 複製配對碼</button>
+              <button type="button" class="btn btn-sm btn-soft" data-action="open-paste-pairing">📥 貼上配對碼</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger btn-block" data-action="force-push">⚠️ 以本機覆蓋雲端（更換加密密碼時使用）</button>
+          </form>
+          <div class="repo-usage-box">
+            <div class="repo-usage-head">
+              <strong>📦 雲端儲存庫用量</strong>
+              <button type="button" class="btn btn-xs btn-soft" data-action="check-repo-usage">🔄 重新檢查</button>
+            </div>
+            <div id="repo-usage-body" class="repo-usage-body">設定 GitHub 同步後即可檢查儲存庫大小。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🗂️ 資料管理</span></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px;background:#f8fafc;border-radius:12px;border:1px solid var(--border);">
+            <img id="settings-icon-preview" style="width:52px;height:52px;border-radius:12px;box-shadow:0 3px 8px rgba(49,46,129,0.25);" alt="" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14px;font-weight:800;">日日推進 — 本機優先離線 PWA</div>
+              <div id="storage-engine-text" style="font-size:11.5px;color:var(--primary);font-weight:700;">儲存引擎：初始化中...</div>
+              <div id="offline-shell-text" style="font-size:11.5px;color:var(--muted);font-weight:700;">離線啟動：檢查中...</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" data-action="export-json">⬇️ 匯出 JSON 備份</button>
+            <button type="button" class="btn" data-action="trigger-import">⬆️ 匯入 JSON 備份</button>
+            <button type="button" class="btn" data-action="export-csv">📊 匯出 CSV</button>
+            <button type="button" class="btn btn-danger" data-action="clear-local">🗑️ 清除此裝置資料</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-block" data-action="reload-app">🔄 重新載入更新（保留本機資料）</button>
+          <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" />
+          <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">日日推進 <strong id="ver-foot">v1.1.0</strong> • Local-First Offline PWA</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-action="switch-view" data-view="today"><span class="nav-ico">🏠</span>今日</button>
+      <button type="button" class="nav-btn" data-action="switch-view" data-view="projects"><span class="nav-ico">🎯</span>計畫</button>
+      <button type="button" class="nav-btn" data-action="switch-view" data-view="habits"><span class="nav-ico">✅</span>習慣</button>
+      <button type="button" class="nav-btn" data-action="switch-view" data-view="stats"><span class="nav-ico">📈</span>統計</button>
+      <button type="button" class="nav-btn" data-action="switch-view" data-view="settings"><span class="nav-ico">⚙️</span>設定<span class="nav-dot" id="nav-settings-dot"></span></button>
+    </div>
+  </nav>
+
+  <!-- 計畫紀錄 -->
+  <div id="modal-entry" class="modal-backdrop" data-backdrop="modal-entry">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2 id="entry-title">記錄計畫</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-entry">✕</button></div>
+      <div class="meta" id="entry-date-text" style="margin:-6px 0 10px;"></div>
+      <form id="entry-form">
+        <div class="form-group">
+          <label for="entry-min">投入時間（分鐘）</label>
+          <input type="number" id="entry-min" min="0" max="1440" step="1" inputmode="numeric" />
+        </div>
+        <div class="quick-add">
+          <button type="button" class="btn btn-sm btn-soft" data-action="entry-add" data-add="5">+5</button>
+          <button type="button" class="btn btn-sm btn-soft" data-action="entry-add" data-add="15">+15</button>
+          <button type="button" class="btn btn-sm btn-soft" data-action="entry-add" data-add="30">+30</button>
+          <button type="button" class="btn btn-sm btn-soft" data-action="entry-add" data-add="60">+60</button>
+          <button type="button" class="btn btn-sm" data-action="entry-add" data-add="0">歸零</button>
+        </div>
+        <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="entry-adv" /> 今天有推進（有填時間會自動勾選）</label>
+        <div class="form-group">
+          <label for="entry-note">簡短筆記（選填）</label>
+          <input type="text" id="entry-note" maxlength="200" placeholder="例如：完成第三章初稿" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">💾 儲存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新增／編輯計畫或習慣 -->
+  <div id="modal-item" class="modal-backdrop" data-backdrop="modal-item">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2 id="item-title">新增計畫</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-item">✕</button></div>
+      <form id="item-form">
+        <input type="hidden" id="item-kind" />
+        <input type="hidden" id="item-id" />
+        <div class="form-grid" style="grid-template-columns:72px 1fr;">
+          <div class="form-group"><label for="item-emoji">圖示</label><input type="text" id="item-emoji" maxlength="4" placeholder="📘" style="text-align:center;" /></div>
+          <div class="form-group"><label for="item-name">名稱</label><input type="text" id="item-name" maxlength="40" required /></div>
+        </div>
+        <div class="form-group" id="item-color-group">
+          <span class="field-label">顏色</span>
+          <div class="palette" id="item-palette"></div>
+          <input type="hidden" id="item-color" />
+        </div>
+        <div class="form-group" id="item-days-group">
+          <span class="field-label">哪幾天要做</span>
+          <div class="wd-picker" id="item-days"></div>
+          <div class="meta" style="margin-top:4px;">沒勾到的日子不會出現在清單上，也不計入完成率。</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">💾 儲存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 複製配對碼 -->
+  <div id="modal-copy-pairing" class="modal-backdrop" data-backdrop="modal-copy-pairing">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2>📋 複製裝置配對碼</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-copy-pairing">✕</button></div>
+      <div style="font-size:13px;color:var(--text-soft);margin-bottom:12px;line-height:1.55;">配對碼內含 GitHub 權杖，請只傳給自己的裝置（例如透過 AirDrop 或備忘錄），不要傳給別人。要不要一起包含加密密碼？</div>
+      <div style="display:grid;gap:8px;">
+        <button type="button" class="btn btn-primary btn-block" data-action="exec-copy-pairing" data-inc="1">✓ 包含加密密碼（最方便）</button>
+        <button type="button" class="btn btn-soft btn-block" data-action="exec-copy-pairing" data-inc="0">🔒 不含加密密碼（到另一台再手動輸入）</button>
+      </div>
+      <textarea id="pairing-output" rows="3" readonly style="margin-top:10px;display:none;"></textarea>
+    </div>
+  </div>
+
+  <!-- 貼上配對碼 -->
+  <div id="modal-pairing" class="modal-backdrop" data-backdrop="modal-pairing">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2>📥 貼上裝置配對碼</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-pairing">✕</button></div>
+      <div style="font-size:12px;color:var(--text-soft);margin-bottom:8px;">請貼上 <code>DP1:...</code> 開頭的配對碼（前後多出的文字、換行會自動忽略）。</div>
+      <div class="form-group"><textarea id="pairing-input" rows="4" placeholder="DP1:..."></textarea></div>
+      <button type="button" class="btn btn-primary btn-block" data-action="apply-pairing">✓ 套用配對設定</button>
+    </div>
+  </div>
+
+  <!-- 匯入方式 -->
+  <div id="modal-import-mode" class="modal-backdrop" data-backdrop="modal-import-mode">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2>⬆️ 選擇匯入方式</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-import-mode">✕</button></div>
+      <div id="import-preview-text" style="font-size:13px;color:var(--text-soft);margin-bottom:12px;"></div>
+      <div style="display:grid;gap:8px;">
+        <button type="button" class="btn btn-primary btn-block" data-action="exec-import" data-mode="merge">🤝 合併（兩邊各保留較新的紀錄）</button>
+        <button type="button" class="btn btn-danger btn-block" data-action="exec-import" data-mode="overwrite">⚠️ 完整取代此裝置的資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認 -->
+  <div id="modal-confirm" class="modal-backdrop" data-backdrop="modal-confirm">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2 id="confirm-title">請確認</h2></div>
+      <div id="confirm-body" style="font-size:13.5px;color:var(--text-soft);line-height:1.6;margin-bottom:14px;"></div>
+      <div class="btn-row" style="margin:0;">
+        <button type="button" class="btn" data-action="confirm-cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="confirm-ok" data-action="confirm-ok">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 月曆選日期 -->
+  <div id="modal-calendar" class="modal-backdrop" data-backdrop="modal-calendar">
+    <div class="modal-sheet">
+      <div class="modal-head"><h2>📅 選擇日期</h2><button type="button" class="close-x" data-action="close-modal" data-modal="modal-calendar">✕</button></div>
+      <div id="pick-calendar"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="viz-tip" role="tooltip"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      // ==================== 常數 ====================
+      var APP_VER = "1.1.0";
+      var APP_ID = "daily-progress";
+      var LS_STATE_KEY = "daily_progress_state_v1";
+      var LS_GH_KEY = "daily_progress_gh_v1";
+      var LS_REPO_STATS_KEY = "daily_progress_repo_stats_v1";
+      var DB_NAME = "daily-progress-db";
+      var DEFAULT_SYNC_PATH = "daily-progress-sync.json";
+      var PAIRING_PREFIX = "DP1";
+      var MAX_PROJECTS = 10;
+      var MAX_HABITS = 20;
+      var PROJECT_COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#22c55e", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#64748b"];
+      var WEEKDAY_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+      var ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+      var LONG_TIMER_MIN = 240;
+      var STALE_DAYS = 3;
+
+      // ==================== 小工具 ====================
+      function $id(id) { return document.getElementById(id); }
+      function setText(id, t) { var e = $id(id); if (e) e.textContent = t; }
+      function setHtml(id, h) { var e = $id(id); if (e) e.innerHTML = h; }
+      function escHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function num(v, fb) { var n = Number(v); return Number.isFinite(n) ? n : fb; }
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function dateToStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function parseDate(s) { var p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+      function shiftDate(s, n) { var d = parseDate(s); d.setDate(d.getDate() + n); return dateToStr(d); }
+      function isValidDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseDate(s).getTime()) && dateToStr(parseDate(s)) === s; }
+      function isValidHM(t) { return typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+      function hmToMin(t) { if (!isValidHM(t)) return null; var p = t.split(":").map(Number); return p[0] * 60 + p[1]; }
+      function nowHM() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+      function boundaryHour() { return (state && state.settings) ? state.settings.boundaryHour : 4; }
+      function logicalToday() { return dateToStr(new Date(Date.now() - boundaryHour() * 3600000)); }
+      function weekdayOf(s) { return parseDate(s).getDay(); }
+      function formatDateZh(s) { var d = parseDate(s); return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAY_ZH[d.getDay()] + "）"; }
+      function formatDateShort(s) { var d = parseDate(s); return (d.getMonth() + 1) + "/" + d.getDate(); }
+      function fmtDur(min) {
+        min = Math.max(0, Math.round(min || 0));
+        var h = Math.floor(min / 60), m = min % 60;
+        if (!h) return m + " 分";
+        return h + " 小時" + (m ? " " + m + " 分" : "");
+      }
+      function fmtClock(ms) {
+        var s = Math.max(0, Math.floor(ms / 1000));
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        return (h ? h + ":" + pad2(m) : m) + ":" + pad2(sec);
+      }
+      function uid(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+      // 時間戳嚴格遞增，避免同一毫秒內兩次修改分不出先後
+      var lastStamp = 0;
+      function stamp() { var t = Date.now(); if (t <= lastStamp) t = lastStamp + 1; lastStamp = t; return t; }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var t = $id("toast"); if (!t) return;
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+      function showErrorBanner(msg) {
+        setText("error-text", "⚠️ " + msg);
+        var b = $id("error-banner"); if (b) b.style.display = "flex";
+      }
+      function openModal(id) { var m = $id(id); if (m) { m.classList.add("open"); document.body.classList.add("modal-open"); } }
+      function closeModal(id) {
+        var m = $id(id); if (m) m.classList.remove("open");
+        if (!document.querySelector(".modal-backdrop.open")) document.body.classList.remove("modal-open");
+        if (id === "modal-confirm" && confirmResolver) { var r = confirmResolver; confirmResolver = null; r(false); }
+      }
+      function isModalOpen() { return Boolean(document.querySelector(".modal-backdrop.open")); }
+      var confirmResolver = null;
+      function askConfirm(title, html, okLabel, danger) {
+        return new Promise(function (resolve) {
+          if (confirmResolver) { confirmResolver(false); }
+          confirmResolver = resolve;
+          setText("confirm-title", title);
+          setHtml("confirm-body", html);
+          var b = $id("confirm-ok");
+          b.textContent = okLabel || "確定";
+          b.className = "btn " + (danger ? "btn-danger" : "btn-primary");
+          openModal("modal-confirm");
+        });
+      }
+
+      window.addEventListener("error", function (e) { showErrorBanner((e && e.message) || "發生未預期的錯誤"); });
+      window.addEventListener("unhandledrejection", function (e) {
+        var r = e && e.reason; showErrorBanner((r && r.message) || String(r || "發生未預期的錯誤"));
+      });
+
+      // ==================== 資料模型與正規化 ====================
+      // dataset = { schema, projects[], habits[], days{date: day}, timer, settings }
+      // 每個可修改的欄位都帶 u（最後修改時間），合併時逐欄位比較，較新者勝；時間相同採用雲端
+      function emptyDay() {
+        return { wake: { t: "", u: 0 }, sleep: { t: "", u: 0 }, note: { v: "", u: 0 }, p: {}, h: {} };
+      }
+      function emptyDataset() {
+        return {
+          schema: 1,
+          projects: [],
+          habits: [],
+          days: {},
+          timer: { pid: "", start: 0, date: "", u: 0 },
+          settings: { boundaryHour: 4, ratioGoal: 15, u: 0 }
+        };
+      }
+      function normalizeProject(p, i) {
+        if (!p || typeof p !== "object" || typeof p.id !== "string" || !p.id) return null;
+        var upd = num(p.updatedAt, 0);
+        return {
+          id: p.id,
+          name: String(p.name || "未命名計畫").slice(0, 40),
+          emoji: String(p.emoji || "").slice(0, 4),
+          color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : PROJECT_COLORS[i % PROJECT_COLORS.length],
+          order: num(p.order, i),
+          createdAt: num(p.createdAt, upd),
+          archivedAt: num(p.archivedAt, 0),
+          updatedAt: upd,
+          deletedAt: num(p.deletedAt, 0)
+        };
+      }
+      function normalizeHabit(h, i) {
+        if (!h || typeof h !== "object" || typeof h.id !== "string" || !h.id) return null;
+        var days = Array.isArray(h.days) ? h.days.map(Number).filter(function (d) { return d >= 0 && d <= 6 && Math.floor(d) === d; }) : ALL_DAYS.slice();
+        days = ALL_DAYS.filter(function (d) { return days.indexOf(d) !== -1; });
+        var upd = num(h.updatedAt, 0);
+        return {
+          id: h.id,
+          name: String(h.name || "未命名習慣").slice(0, 40),
+          emoji: String(h.emoji || "").slice(0, 4),
+          days: days,
+          order: num(h.order, i),
+          createdAt: num(h.createdAt, upd),
+          archivedAt: num(h.archivedAt, 0),
+          updatedAt: upd,
+          deletedAt: num(h.deletedAt, 0)
+        };
+      }
+      function normalizeDay(d) {
+        var out = emptyDay();
+        if (!d || typeof d !== "object") return out;
+        ["wake", "sleep"].forEach(function (k) {
+          var v = d[k] || {};
+          out[k] = { t: isValidHM(v.t) ? v.t : "", u: num(v.u, 0) };
+        });
+        var n = d.note || {};
+        out.note = { v: String(n.v || "").slice(0, 1000), u: num(n.u, 0) };
+        var p = d.p && typeof d.p === "object" ? d.p : {};
+        Object.keys(p).forEach(function (pid) {
+          var e = p[pid] || {};
+          out.p[pid] = {
+            adv: Boolean(e.adv),
+            min: clamp(Math.round(num(e.min, 0)), 0, 1440),
+            note: String(e.note || "").slice(0, 200),
+            u: num(e.u, 0)
+          };
+        });
+        var h = d.h && typeof d.h === "object" ? d.h : {};
+        Object.keys(h).forEach(function (hid) {
+          var e = h[hid] || {};
+          out.h[hid] = { done: Boolean(e.done), u: num(e.u, 0) };
+        });
+        return out;
+      }
+      function normalizeDataset(raw) {
+        var r = raw && typeof raw === "object" ? raw : {};
+        if (r.data && typeof r.data === "object" && (r.data.projects || r.data.days)) r = r.data; // 匯出檔外層
+        var ds = emptyDataset();
+        ds.projects = (Array.isArray(r.projects) ? r.projects : []).map(normalizeProject).filter(Boolean);
+        ds.habits = (Array.isArray(r.habits) ? r.habits : []).map(normalizeHabit).filter(Boolean);
+        var days = r.days && typeof r.days === "object" ? r.days : {};
+        Object.keys(days).forEach(function (k) { if (isValidDate(k)) ds.days[k] = normalizeDay(days[k]); });
+        var t = r.timer || {};
+        ds.timer = {
+          pid: typeof t.pid === "string" ? t.pid : "",
+          start: num(t.start, 0),
+          date: isValidDate(t.date) ? t.date : "",
+          u: num(t.u, 0)
+        };
+        if (!ds.timer.pid || !ds.timer.start || !ds.timer.date) { ds.timer.pid = ""; ds.timer.start = 0; ds.timer.date = ""; }
+        var s = r.settings || {};
+        ds.settings = {
+          boundaryHour: clamp(Math.round(num(s.boundaryHour, 4)), 0, 6),
+          ratioGoal: clamp(num(s.ratioGoal, 15), 0, 100),
+          u: num(s.u, 0)
+        };
+        return ds;
+      }
+
+      // ==================== 合併（兩台裝置收斂到同一份資料） ====================
+      function lww(l, r) {
+        if (!l) return r; if (!r) return l;
+        return num(r.u, 0) >= num(l.u, 0) ? r : l;
+      }
+      function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+      function mergeById(listA, listB) {
+        var map = {};
+        (listA || []).forEach(function (x) { if (x && x.id) map[x.id] = clone(x); });
+        (listB || []).forEach(function (x) {
+          if (!x || !x.id) return;
+          var cur = map[x.id];
+          var tNew = Math.max(num(x.updatedAt, 0), num(x.deletedAt, 0));
+          var tCur = cur ? Math.max(num(cur.updatedAt, 0), num(cur.deletedAt, 0)) : -1;
+          if (!cur || tNew >= tCur) map[x.id] = clone(x);
+        });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+      function mergeDatasets(localRaw, remoteRaw) {
+        var L = normalizeDataset(localRaw);
+        if (!remoteRaw) return L;
+        var R = normalizeDataset(remoteRaw);
+        var out = emptyDataset();
+        out.projects = mergeById(L.projects, R.projects);
+        out.habits = mergeById(L.habits, R.habits);
+        var dates = {};
+        Object.keys(L.days).forEach(function (d) { dates[d] = true; });
+        Object.keys(R.days).forEach(function (d) { dates[d] = true; });
+        Object.keys(dates).forEach(function (d) {
+          var ld = L.days[d], rd = R.days[d];
+          if (!ld) { out.days[d] = clone(rd); return; }
+          if (!rd) { out.days[d] = clone(ld); return; }
+          var m = emptyDay();
+          m.wake = clone(lww(ld.wake, rd.wake));
+          m.sleep = clone(lww(ld.sleep, rd.sleep));
+          m.note = clone(lww(ld.note, rd.note));
+          var pids = {};
+          Object.keys(ld.p).forEach(function (k) { pids[k] = true; });
+          Object.keys(rd.p).forEach(function (k) { pids[k] = true; });
+          Object.keys(pids).forEach(function (k) { m.p[k] = clone(lww(ld.p[k], rd.p[k])); });
+          var hids = {};
+          Object.keys(ld.h).forEach(function (k) { hids[k] = true; });
+          Object.keys(rd.h).forEach(function (k) { hids[k] = true; });
+          Object.keys(hids).forEach(function (k) { m.h[k] = clone(lww(ld.h[k], rd.h[k])); });
+          out.days[d] = m;
+        });
+        out.timer = clone(lww(L.timer, R.timer));
+        out.settings = clone(lww(L.settings, R.settings));
+        return normalizeDataset(out);
+      }
+      // 與陣列順序、物件鍵順序無關的序列化，用來判斷合併結果是否與雲端相同
+      function canonicalJson(value) {
+        var walk = function (v) {
+          if (Array.isArray(v)) {
+            var arr = v.map(walk);
+            var allHaveId = arr.length > 0 && arr.every(function (x) { return x && typeof x === "object" && !Array.isArray(x) && typeof x.id === "string"; });
+            if (allHaveId) arr.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
+            return arr;
+          }
+          if (v && typeof v === "object") {
+            var out = {};
+            Object.keys(v).sort().forEach(function (k) { if (v[k] !== undefined) out[k] = walk(v[k]); });
+            return out;
+          }
+          return v;
+        };
+        return JSON.stringify(walk(value));
+      }
+
+      // ==================== Base64、gzip 與端對端加密 ====================
+      function toB64(bytes) {
+        var arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        var bin = "", CH = 0x8000;
+        for (var i = 0; i < arr.length; i += CH) bin += String.fromCharCode.apply(null, arr.subarray(i, i + CH));
+        return btoa(bin);
+      }
+      function fromB64(str) {
+        if (typeof str !== "string" || !str.trim()) throw new Error("無效或空的 Base64 內容");
+        var clean = str.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+        while (clean.length % 4) clean += "=";
+        var bin = atob(clean), out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      async function deriveAesKey(pass, saltBytes, iterations) {
+        var baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" },
+          baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+        );
+      }
+      var CAN_GZIP = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+      async function pipeBytes(bytes, transform) {
+        var stream = new Blob([bytes]).stream().pipeThrough(transform);
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      function gzipBytes(b) { return pipeBytes(b, new CompressionStream("gzip")); }
+      function gunzipBytes(b) { return pipeBytes(b, new DecompressionStream("gzip")); }
+
+      async function encryptPayload(obj, pass) {
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var iter = 150000;
+        var key = await deriveAesKey(pass, salt, iter);
+        var pt = new TextEncoder().encode(JSON.stringify(obj));
+        if (CAN_GZIP) pt = await gzipBytes(pt);
+        var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, pt));
+        var env = {
+          v: 1, app: APP_ID, alg: "AES-256-GCM", kdf: "PBKDF2-SHA256", iter: iter,
+          salt: toB64(salt), iv: toB64(iv), ciphertext: toB64(ct), updatedAt: new Date().toISOString()
+        };
+        if (CAN_GZIP) env.comp = "gzip";
+        return env;
+      }
+      async function decryptPayload(env, pass) {
+        if (!env || typeof env !== "object") throw new Error("雲端檔案格式無效");
+        if (env.app && env.app !== APP_ID) {
+          throw new Error("這個雲端檔案不是日日推進的資料（app=" + env.app + "），請改用另一個「同步檔案路徑」，以免覆蓋其他程式的資料");
+        }
+        if (typeof env.ciphertext !== "string" || typeof env.salt !== "string" || typeof env.iv !== "string") {
+          throw new Error("雲端檔案缺少加密欄位（salt / iv / ciphertext），已中止同步以保護資料");
+        }
+        var plain;
+        try {
+          var key = await deriveAesKey(pass, fromB64(env.salt), num(env.iter, 150000));
+          plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(env.iv) }, key, fromB64(env.ciphertext)));
+        } catch (e) {
+          throw new Error("端對端解密失敗：請確認每台裝置的加密密碼完全相同");
+        }
+        var comp = String(env.comp || "").toLowerCase();
+        if (comp === "gzip") {
+          if (typeof DecompressionStream !== "function") throw new Error("此裝置不支援解壓縮（需 iOS / iPadOS 16.4 以上）");
+          try { plain = await gunzipBytes(plain); } catch (e) { throw new Error("雲端資料解壓縮失敗，已中止同步以保護資料"); }
+        } else if (comp) {
+          throw new Error("無法辨識的雲端壓縮格式（" + comp + "）");
+        }
+        var obj;
+        try { obj = JSON.parse(new TextDecoder("utf-8").decode(plain)); }
+        catch (e) { throw new Error("雲端資料無法解析，已中止同步以保護資料"); }
+        if (!obj || typeof obj !== "object" || (obj.dailyLogs && !obj.days)) {
+          throw new Error("雲端資料不是日日推進的格式，已中止同步以保護資料");
+        }
+        return obj;
+      }
+
+      // ==================== 本機儲存（IndexedDB ＋ localStorage 雙份） ====================
+      var state = emptyDataset();
+      var idbInst = null;
+
+      function openDB() {
+        return new Promise(function (resolve) {
+          if (!window.indexedDB) { resolve(null); return; }
+          var settled = false;
+          var done = function (v) { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } };
+          var timer = setTimeout(function () { done(null); }, 2500);
+          try {
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (ev) {
+              var db = ev.target.result;
+              if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv", { keyPath: "key" });
+            };
+            req.onsuccess = function () { done(req.result); };
+            req.onerror = function () { done(null); };
+            req.onblocked = function () { done(null); };
+          } catch (e) { done(null); }
+        });
+      }
+      function idbGet(db, key) {
+        return new Promise(function (resolve) {
+          try {
+            var r = db.transaction("kv", "readonly").objectStore("kv").get(key);
+            r.onsuccess = function () { resolve(r.result ? r.result.value : null); };
+            r.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+      function idbPut(db, key, val) {
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction("kv", "readwrite");
+            tx.objectStore("kv").put({ key: key, value: clone(val) });
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+      async function saveState() {
+        try { localStorage.setItem(LS_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (idbInst) await idbPut(idbInst, "dataset", state);
+      }
+      async function loadState() {
+        idbInst = await openDB();
+        setText("storage-engine-text", "儲存引擎：" + (idbInst ? "IndexedDB ＋ localStorage" : "localStorage（降級模式）"));
+        var cands = [];
+        if (idbInst) { var v = await idbGet(idbInst, "dataset"); if (v) cands.push(v); }
+        try { var raw = localStorage.getItem(LS_STATE_KEY); if (raw) cands.push(JSON.parse(raw)); } catch (e) {}
+        if (!cands.length) { state = emptyDataset(); }
+        else {
+          state = normalizeDataset(cands[0]);
+          for (var i = 1; i < cands.length; i++) state = mergeDatasets(state, cands[i]);
+        }
+        await saveState();
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+      }
+
+      // ==================== 查詢與計算 ====================
+      function byOrder(a, b) { return (a.order - b.order) || (a.createdAt - b.createdAt); }
+      function liveProjects() { return state.projects.filter(function (p) { return !p.deletedAt && !p.archivedAt; }).sort(byOrder); }
+      function archivedProjects() { return state.projects.filter(function (p) { return !p.deletedAt && p.archivedAt; }).sort(byOrder); }
+      function liveHabits() { return state.habits.filter(function (h) { return !h.deletedAt && !h.archivedAt; }).sort(byOrder); }
+      function archivedHabits() { return state.habits.filter(function (h) { return !h.deletedAt && h.archivedAt; }).sort(byOrder); }
+      function findProject(id) { return state.projects.filter(function (p) { return p.id === id; })[0] || null; }
+      function findHabit(id) { return state.habits.filter(function (h) { return h.id === id; })[0] || null; }
+      function dayOf(date) { if (!state.days[date]) state.days[date] = emptyDay(); return state.days[date]; }
+      function peekDay(date) { return state.days[date] || emptyDay(); }
+      function entryHasProgress(e) { return Boolean(e && (e.adv || e.min > 0)); }
+
+      // 該日要顯示的計畫：進行中的計畫，加上當天有紀錄的已封存計畫
+      function projectsForDate(date) {
+        var d = peekDay(date);
+        var live = liveProjects();
+        var extra = archivedProjects().filter(function (p) { return entryHasProgress(d.p[p.id]); });
+        return live.concat(extra);
+      }
+      function logicalDayOfTs(ts) { return dateToStr(new Date(ts - boundaryHour() * 3600000)); }
+      // 該日排定的習慣：沒刪除、那天以前沒封存、星期符合（過去的日子也能補打勾）
+      function habitsForDate(date) {
+        var wd = weekdayOf(date);
+        return state.habits.filter(function (h) {
+          return !h.deletedAt && h.days.indexOf(wd) !== -1 && (!h.archivedAt || logicalDayOfTs(h.archivedAt) > date);
+        }).sort(byOrder);
+      }
+      // 計入完成率的習慣：建立當天以後，或那天有打勾紀錄（建立前的日子不算沒做到）
+      function countedHabits(date) {
+        var d = peekDay(date);
+        return habitsForDate(date).filter(function (h) { return !h.createdAt || logicalDayOfTs(h.createdAt) <= date || d.h[h.id]; });
+      }
+      function isTimerRunning() { return Boolean(state.timer.pid && state.timer.start); }
+      function timerElapsedMs() { return isTimerRunning() ? Math.max(0, Date.now() - state.timer.start) : 0; }
+
+      function dayStats(date, includeTimer) {
+        var d = peekDay(date);
+        var valid = {};
+        state.projects.forEach(function (p) { if (!p.deletedAt) valid[p.id] = true; });
+        var projMin = 0, advanced = 0;
+        Object.keys(d.p).forEach(function (pid) {
+          if (!valid[pid]) return;
+          var e = d.p[pid];
+          projMin += e.min;
+          if (entryHasProgress(e)) advanced++;
+        });
+        var running = 0;
+        if (includeTimer && isTimerRunning() && state.timer.date === date && valid[state.timer.pid]) {
+          running = timerElapsedMs() / 60000;
+          projMin += running;
+          if (!entryHasProgress(d.p[state.timer.pid])) advanced++;
+        }
+        var wake = hmToMin(d.wake.t), sleep = hmToMin(d.sleep.t);
+        var awake = null, awakeLive = false;
+        if (wake != null) {
+          if (sleep != null) {
+            var s = sleep <= wake ? sleep + 1440 : sleep;
+            awake = s - wake;
+          } else if (date === logicalToday()) {
+            var now = new Date(), n = now.getHours() * 60 + now.getMinutes();
+            if (n < wake) n += 1440;
+            awake = n - wake; awakeLive = true;
+          }
+        }
+        var ratio = awake && awake > 0 ? projMin / awake : null;
+        var hs = countedHabits(date);
+        var done = hs.filter(function (h) { return d.h[h.id] && d.h[h.id].done; }).length;
+        return {
+          projMin: projMin, running: running, advanced: advanced, projTotal: projectsForDate(date).length,
+          awake: awake, awakeLive: awakeLive, ratio: ratio,
+          habitsDone: done, habitsTotal: hs.length, wake: d.wake.t, sleep: d.sleep.t
+        };
+      }
+      function weekStart(date) { var wd = weekdayOf(date); return shiftDate(date, -((wd + 6) % 7)); } // 週一開始
+      function weekMinutes(pid, date) {
+        var ws = weekStart(date), total = 0;
+        for (var i = 0; i < 7; i++) {
+          var dd = shiftDate(ws, i), e = peekDay(dd).p[pid];
+          if (e) total += e.min;
+        }
+        return total;
+      }
+      function daysSinceProgress(p, today) {
+        var created = p.createdAt ? dateToStr(new Date(p.createdAt)) : "";
+        for (var i = 0; i <= 90; i++) {
+          var dd = shiftDate(today, -i);
+          if (entryHasProgress(peekDay(dd).p[p.id])) return i;
+          if (isTimerRunning() && state.timer.pid === p.id && state.timer.date === dd) return i;
+          if (created && dd <= created) return i;
+        }
+        return 91;
+      }
+      function habitStreak(h, date) {
+        var today = logicalToday(), cur = date, count = 0;
+        var isSched = function (d) { return h.days.indexOf(weekdayOf(d)) !== -1; };
+        var isDone = function (d) { var e = peekDay(d).h[h.id]; return Boolean(e && e.done); };
+        if (cur === today && isSched(cur) && !isDone(cur)) cur = shiftDate(cur, -1); // 今天還沒做不算斷
+        for (var i = 0; i < 400; i++) {
+          if (!isSched(cur)) { cur = shiftDate(cur, -1); continue; }
+          if (!isDone(cur)) break;
+          count++; cur = shiftDate(cur, -1);
+        }
+        return count;
+      }
+
+      // ==================== 畫面狀態 ====================
+      var activeDate = "";
+      var currentView = "today";
+      var entryCtx = null;   // { date, pid }
+      var pendingImport = null;
+      var appReady = false;   // 本機資料載入完成前不接受修改，避免被載入結果蓋掉
+      function notReady() { if (appReady) return false; showToast("資料載入中，請稍候..."); return true; }
+
+      function switchView(v) {
+        currentView = v;
+        ["today", "projects", "habits", "stats", "settings"].forEach(function (k) {
+          var s = $id("view-" + k); if (s) s.classList.toggle("active", k === v);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === v); });
+        $id("date-bar").style.display = (v === "settings" || v === "stats") ? "none" : "flex";
+        $id("app-scroll").scrollTop = 0;
+        hideTip();
+        if (v === "stats") renderStats();
+      }
+      function setActiveDate(d) {
+        if (!isValidDate(d)) return;
+        var today = logicalToday();
+        if (d > today) d = today;
+        activeDate = d;
+        renderAll();
+      }
+
+      // ==================== 畫面繪製 ====================
+      function renderAll() {
+        renderDateBar();
+        renderToday();
+        renderProjects();
+        renderHabits();
+        renderManage();
+        renderGeneralForm();
+        updateSyncUI();
+        renderRepoUsage();
+        if (currentView === "stats") renderStats();
+      }
+      function renderDateBar() {
+        var today = logicalToday();
+        var txt = formatDateZh(activeDate);
+        if (activeDate === today) txt += " 今天";
+        else if (activeDate === shiftDate(today, -1)) txt += " 昨天";
+        setText("date-display", txt);
+        var di = $id("date-input");
+        if (di) { di.value = activeDate; di.max = today; }
+        var tb = $id("date-today-btn"); if (tb) tb.disabled = activeDate === today;
+        var nb = document.querySelector('[data-action="date-next"]'); if (nb) nb.disabled = activeDate >= today;
+      }
+
+      function progressFill(pct, goal) {
+        if (!goal) return "";
+        var w = clamp(pct / goal * 100, 0, 100);
+        var cls = pct >= goal ? "green" : (pct >= goal * 0.5 ? "" : "amber");
+        return '<div class="prog-track"><div class="prog-fill ' + cls + '" style="width:' + w.toFixed(1) + '%;"></div></div>';
+      }
+
+      function renderToday() {
+        var root = $id("today-root"); if (!root) return;
+        var date = activeDate, today = logicalToday(), isToday = date === today;
+        var st = dayStats(date, true), d = peekDay(date), goal = state.settings.ratioGoal;
+        var pct = st.ratio == null ? null : st.ratio * 100;
+        var html = "";
+
+        if (!liveProjects().length && !liveHabits().length) {
+          html += '<div class="card"><div class="empty"><div class="big">🌱</div><div style="font-weight:800;color:var(--text);margin-bottom:4px;">歡迎使用日日推進</div>' +
+            '先新增你想推進的重要計畫（最多 ' + MAX_PROJECTS + ' 個）和想養成的習慣（最多 ' + MAX_HABITS + ' 個）。</div>' +
+            '<div class="btn-row" style="margin:0;"><button type="button" class="btn btn-primary" data-action="open-item" data-kind="project">＋ 新增計畫</button>' +
+            '<button type="button" class="btn btn-soft" data-action="open-item" data-kind="habit">＋ 新增習慣</button></div>' +
+            '<div class="hint">要在 iPhone 和 iPad 之間同步，請到「設定」填寫 GitHub 同步，或在已設定好的裝置上「複製配對碼」。</div></div>';
+        }
+
+        // 投入比例
+        var goalBadge = goal ? (pct != null && pct >= goal ? '<span class="badge badge-green">🎯 達標</span>' : '<span class="badge badge-indigo">目標 ' + goal + '%</span>') : "";
+        var hint = "";
+        if (!st.wake) hint = isToday ? "記錄起床時間後，才能計算投入比例。" : "這天沒有起床時間，無法計算比例。";
+        else if (!st.sleep && !isToday) hint = "這天沒有就寢時間，無法計算比例。可以在下方補填。";
+        html += '<div class="card hero">' +
+          '<div class="hero-top"><div><div class="hero-label">' + (isToday ? "今日" : formatDateShort(date) + " ") + '投入比例</div>' +
+          '<div class="hero-num" id="hero-num">' + (pct == null ? "—" : pct.toFixed(1) + "<small>%</small>") + '</div></div>' +
+          '<div>' + goalBadge + '</div></div>' +
+          '<div class="hero-sub">計畫 <b id="hero-proj">' + fmtDur(st.projMin) + '</b> ／ 清醒 <b>' + (st.awake == null ? "—" : fmtDur(st.awake)) + '</b>' +
+          (st.awakeLive ? ' <span class="meta">（到目前為止）</span>' : "") + '</div>' +
+          (pct != null ? progressFill(pct, goal) : "") +
+          (hint ? '<div class="hint">' + hint + '</div>' : "") +
+          '</div>';
+
+        // 作息
+        var tile = function (field, label, icon) {
+          var t = d[field].t;
+          var btn = isToday && !t ? '<button type="button" class="btn btn-sm btn-primary" data-action="set-now" data-field="' + field + '">' + icon + ' 現在' + (field === "wake" ? "起床" : "就寢") + '</button>' : "";
+          var clr = t ? '<button type="button" class="btn btn-sm" data-action="clear-time" data-field="' + field + '">清除</button>' : "";
+          return '<div class="routine-tile"><div class="rt-label">' + icon + ' ' + label + '</div>' +
+            '<label class="time-wrap"><span class="time-big' + (t ? "" : " empty") + '">' + (t || "點此選擇時間") + '</span>' +
+            '<input type="time" data-time-field="' + field + '" value="' + (t || "") + '" aria-label="' + label + '時間" /></label>' +
+            ((btn || clr) ? '<div class="rt-actions">' + btn + clr + '</div>' : "") + '</div>';
+        };
+        html += '<div class="card"><div class="card-title"><span>🛏️ 作息</span>' +
+          (d.sleep.t && d.wake.t && hmToMin(d.sleep.t) <= hmToMin(d.wake.t) ? '<span class="meta">就寢時間算在隔天凌晨</span>' : "") + '</div>' +
+          '<div class="routine-grid">' + tile("wake", "起床", "☀️") + tile("sleep", "就寢", "🌙") + '</div></div>';
+
+        // 計時中
+        if (isTimerRunning()) {
+          var tp = findProject(state.timer.pid);
+          html += '<div class="card timer-card"><div class="timer-row"><div style="min-width:0;">' +
+            '<div class="meta">⏱️ 計時中' + (state.timer.date !== today ? "（" + formatDateShort(state.timer.date) + " 開始）" : "") + '</div>' +
+            '<div class="timer-name">' + escHtml(tp ? (tp.emoji ? tp.emoji + " " : "") + tp.name : "（已刪除的計畫）") + '</div>' +
+            '<div class="timer-elapsed" data-live="timer">' + fmtClock(timerElapsedMs()) + '</div></div>' +
+            '<button type="button" class="btn btn-danger" style="background:#fff;" data-action="stop-timer">■ 停止並記錄</button></div></div>';
+        }
+
+        // 計畫摘要
+        var plist = projectsForDate(date);
+        if (plist.length) {
+          html += '<div class="card"><div class="card-title"><span>🎯 計畫</span><span class="meta">推進 ' + st.advanced + ' / ' + plist.length + '</span></div>';
+          plist.forEach(function (p) {
+            var e = d.p[p.id];
+            var running = isTimerRunning() && state.timer.pid === p.id && state.timer.date === date;
+            var val = running ? '<span class="live-time" data-live="timer-short">計時中</span>' :
+              (e && e.min > 0 ? fmtDur(e.min) : (e && e.adv ? '<span class="badge badge-green">✓ 有推進</span>' : '<span style="color:#cbd5e1;">—</span>'));
+            html += '<div class="sum-row" data-action="open-entry" data-id="' + p.id + '" style="cursor:pointer;"><span class="dot" style="background:' + p.color + ';"></span>' +
+              '<span class="nm">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</span><span class="val">' + val + '</span></div>';
+          });
+          html += '<button type="button" class="btn btn-soft btn-block btn-sm" style="margin-top:8px;" data-action="switch-view" data-view="projects">前往計時與記錄 →</button></div>';
+        }
+
+        // 習慣摘要（可直接打勾）
+        var hlist = habitsForDate(date);
+        if (hlist.length) {
+          var hp = st.habitsTotal ? st.habitsDone / st.habitsTotal * 100 : 0;
+          html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">完成 ' + st.habitsDone + ' / ' + st.habitsTotal + '</span></div>' +
+            '<div class="prog-track" style="margin-bottom:10px;"><div class="prog-fill green" style="width:' + hp.toFixed(1) + '%;"></div></div><div class="chip-wrap">';
+          hlist.forEach(function (h) {
+            var done = d.h[h.id] && d.h[h.id].done;
+            html += '<button type="button" class="h-chip' + (done ? " done" : "") + '" data-action="toggle-habit" data-id="' + h.id + '">' +
+              (done ? "✓ " : "") + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</button>';
+          });
+          html += '</div></div>';
+        }
+
+        // 提醒：太久沒推進的計畫
+        if (isToday) {
+          var stale = liveProjects().map(function (p) { return { p: p, n: daysSinceProgress(p, today) }; })
+            .filter(function (x) { return x.n >= STALE_DAYS; }).sort(function (a, b) { return b.n - a.n; });
+          if (stale.length) {
+            html += '<div class="card"><div class="card-title"><span>💡 提醒</span></div>';
+            stale.slice(0, 5).forEach(function (x) {
+              html += '<div class="sum-row"><span class="dot" style="background:' + x.p.color + ';"></span><span class="nm">' + escHtml(x.p.name) + '</span>' +
+                '<span class="val" style="color:var(--amber);">' + (x.n > 90 ? "超過 90 天" : x.n + " 天") + '沒推進</span></div>';
+            });
+            html += '</div>';
+          }
+        }
+
+        // 近 7 天
+        html += '<div class="card"><div class="card-title"><span>📈 近 7 天</span><span class="meta">投入比例 ｜ 習慣</span></div>';
+        for (var i = 6; i >= 0; i--) {
+          var dd = shiftDate(date, -i), s2 = dayStats(dd, true);
+          var p2 = s2.ratio == null ? null : s2.ratio * 100;
+          var w = p2 == null ? 0 : (goal ? clamp(p2 / goal * 100, 0, 100) : clamp(p2 * 4, 0, 100));
+          html += '<div class="week-row" data-action="goto-date" data-date="' + dd + '"><span class="wd' + (dd === date ? " cur" : "") + '">' + formatDateShort(dd) + ' 週' + WEEKDAY_ZH[weekdayOf(dd)] + '</span>' +
+            '<div class="prog-track"><div class="prog-fill' + (goal && p2 >= goal ? " green" : "") + '" style="width:' + w.toFixed(1) + '%;"></div></div>' +
+            '<span class="pct">' + (p2 == null ? "—" : p2.toFixed(1) + "%") + '</span>' +
+            '<span class="hb">' + (s2.habitsTotal ? s2.habitsDone + "/" + s2.habitsTotal : "—") + '</span></div>';
+        }
+        html += '</div>';
+
+        // 備註
+        html += '<div class="card"><div class="card-title"><span>📝 今日備註</span></div>' +
+          '<textarea id="day-note" rows="2" maxlength="1000" placeholder="今天的心得、卡關或明天想先做的事">' + escHtml(d.note.v) + '</textarea></div>';
+
+        root.innerHTML = html;
+      }
+
+      function renderProjects() {
+        var root = $id("projects-root"); if (!root) return;
+        var date = activeDate, today = logicalToday(), isToday = date === today;
+        var list = projectsForDate(date), d = peekDay(date), st = dayStats(date, true);
+        if (!list.length) {
+          root.innerHTML = '<div class="card"><div class="empty"><div class="big">🎯</div>還沒有計畫。新增最多 ' + MAX_PROJECTS + ' 個你想每天推進的重要計畫。</div>' +
+            '<button type="button" class="btn btn-primary btn-block" data-action="open-item" data-kind="project">＋ 新增計畫</button></div>';
+          return;
+        }
+        var html = '<div class="card"><div class="card-title"><span>🎯 ' + (isToday ? "今天" : formatDateShort(date)) + '的計畫</span>' +
+          '<span class="meta">投入 <span id="proj-total">' + fmtDur(st.projMin) + '</span> ｜ 推進 ' + st.advanced + '/' + list.length + '</span></div>';
+        if (!isToday) html += '<div class="hint" style="margin:0 0 6px;">正在補記 ' + formatDateZh(date) + '。計時器只能用在今天，過去的日子請點計畫手動填時間。</div>';
+        list.forEach(function (p) {
+          var e = d.p[p.id];
+          var running = isTimerRunning() && state.timer.pid === p.id;
+          var runningHere = running && state.timer.date === date;
+          var subs = [];
+          if (runningHere) subs.push('<span class="live-time" data-live="timer">' + fmtClock(timerElapsedMs()) + '</span>');
+          subs.push(e && e.min > 0 ? "今天 " + fmtDur(e.min) : "尚未記錄時間");
+          subs.push("本週 " + fmtDur(weekMinutes(p.id, date)));
+          if (p.archivedAt) subs.push('<span class="badge badge-slate">已封存</span>');
+          if (e && e.note) subs.push("📝 " + escHtml(e.note));
+          var advOn = entryHasProgress(e) || runningHere;
+          var tbtn = "";
+          if (isToday && !p.archivedAt) {
+            tbtn = running ? '<button type="button" class="timer-btn stop" data-action="stop-timer" aria-label="停止計時">■</button>'
+              : '<button type="button" class="timer-btn" data-action="start-timer" data-id="' + p.id + '" aria-label="開始計時">▶</button>';
+          }
+          html += '<div class="proj-row' + (runningHere ? " running" : "") + '">' +
+            '<span class="proj-color" style="background:' + p.color + ';"></span>' +
+            '<div class="proj-main" data-action="open-entry" data-id="' + p.id + '">' +
+              '<div class="proj-name">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</div>' +
+              '<div class="proj-sub">' + subs.join("<span>·</span>") + '</div></div>' +
+            '<div class="proj-actions">' +
+              '<button type="button" class="adv-chip' + (advOn ? " on" : "") + '" data-action="toggle-adv" data-id="' + p.id + '">' + (advOn ? "✓ 推進" : "推進") + '</button>' +
+              tbtn + '</div></div>';
+        });
+        html += '<div class="meta" style="margin-top:8px;">點計畫名稱可以手動填時間和筆記；「推進」可在沒花時間但有進展時勾選。</div></div>';
+        root.innerHTML = html;
+      }
+
+      function renderHabits() {
+        var root = $id("habits-root"); if (!root) return;
+        var date = activeDate, list = habitsForDate(date), d = peekDay(date);
+        var all = liveHabits();
+        if (!all.length) {
+          root.innerHTML = '<div class="card"><div class="empty"><div class="big">✅</div>還沒有習慣。新增最多 ' + MAX_HABITS + ' 個想每天做到的習慣。</div>' +
+            '<button type="button" class="btn btn-primary btn-block" data-action="open-item" data-kind="habit">＋ 新增習慣</button></div>';
+          return;
+        }
+        var counted = countedHabits(date);
+        var done = counted.filter(function (h) { return d.h[h.id] && d.h[h.id].done; }).length;
+        var pct = counted.length ? done / counted.length * 100 : 0;
+        var html = '<div class="card"><div class="card-title"><span>✅ ' + (date === logicalToday() ? "今天" : formatDateShort(date)) + '的習慣</span>' +
+          '<span class="meta">完成 ' + done + ' / ' + counted.length + '（' + Math.round(pct) + '%）</span></div>' +
+          '<div class="prog-track" style="margin-bottom:12px;"><div class="prog-fill green" style="width:' + pct.toFixed(1) + '%;"></div></div>';
+        if (!list.length) html += '<div class="empty">今天（週' + WEEKDAY_ZH[weekdayOf(date)] + '）沒有排定的習慣。</div>';
+        else {
+          html += '<div class="habit-grid">';
+          list.forEach(function (h) {
+            var isDone = d.h[h.id] && d.h[h.id].done;
+            var streak = habitStreak(h, date);
+            html += '<button type="button" class="habit-tile' + (isDone ? " done" : "") + '" data-action="toggle-habit" data-id="' + h.id + '">' +
+              '<span class="ht-check">' + (isDone ? "✓" : "") + '</span>' +
+              '<span class="ht-emoji">' + escHtml(h.emoji || "◻️") + '</span>' +
+              '<span class="ht-name">' + escHtml(h.name) + '</span>' +
+              '<span class="ht-streak">' + (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;") + '</span></button>';
+          });
+          html += '</div>';
+        }
+        var off = Math.max(0, all.length - list.filter(function (h) { return !h.archivedAt; }).length);
+        if (off > 0) html += '<div class="meta" style="margin-top:10px;">另有 ' + off + ' 個習慣週' + WEEKDAY_ZH[weekdayOf(date)] + '不用做。</div>';
+        html += '</div>';
+        root.innerHTML = html;
+      }
+
+      function manageRows(kind, list, archived) {
+        if (!list.length) return archived ? "" : '<div class="meta" style="padding:6px 0;">尚未新增。</div>';
+        return list.map(function (x, i) {
+          var sub = kind === "project" ? "" : (x.days.length === 7 ? "每天" : (x.days.length ? "週" + x.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子"));
+          var dot = kind === "project" ? '<span class="dot" style="width:12px;height:12px;border-radius:50%;flex-shrink:0;background:' + x.color + ';"></span>' : "";
+          var btns = archived
+            ? '<button type="button" class="btn btn-xs btn-soft" data-action="restore-item" data-kind="' + kind + '" data-id="' + x.id + '">還原</button>' +
+              '<button type="button" class="btn btn-xs btn-danger" data-action="delete-item" data-kind="' + kind + '" data-id="' + x.id + '">刪除</button>'
+            : '<button type="button" class="icon-btn" data-action="move-item" data-kind="' + kind + '" data-id="' + x.id + '" data-dir="-1"' + (i === 0 ? " disabled" : "") + ' aria-label="上移">↑</button>' +
+              '<button type="button" class="icon-btn" data-action="move-item" data-kind="' + kind + '" data-id="' + x.id + '" data-dir="1"' + (i === list.length - 1 ? " disabled" : "") + ' aria-label="下移">↓</button>' +
+              '<button type="button" class="icon-btn" data-action="open-item" data-kind="' + kind + '" data-id="' + x.id + '" aria-label="編輯">✎</button>' +
+              '<button type="button" class="icon-btn" data-action="archive-item" data-kind="' + kind + '" data-id="' + x.id + '" aria-label="封存">🗄️</button>';
+          return '<div class="mg-row">' + dot + '<div style="flex:1;min-width:0;"><div class="mg-name">' + escHtml((x.emoji ? x.emoji + " " : "") + x.name) + '</div>' +
+            (sub ? '<div class="mg-sub">' + sub + '</div>' : "") + '</div><div class="mg-btns">' + btns + '</div></div>';
+        }).join("");
+      }
+      function renderManage() {
+        var lp = liveProjects(), ap = archivedProjects(), lh = liveHabits(), ah = archivedHabits();
+        setText("proj-count-meta", "進行中 " + lp.length + " / " + MAX_PROJECTS);
+        setText("habit-count-meta", "進行中 " + lh.length + " / " + MAX_HABITS);
+        setHtml("proj-manage", manageRows("project", lp, false) +
+          (ap.length ? '<details class="archived"><summary>已封存的計畫（' + ap.length + '）— 歷史紀錄會保留</summary>' + manageRows("project", ap, true) + '</details>' : ""));
+        setHtml("habit-manage", manageRows("habit", lh, false) +
+          (ah.length ? '<details class="archived"><summary>已封存的習慣（' + ah.length + '）— 歷史紀錄會保留</summary>' + manageRows("habit", ah, true) + '</details>' : ""));
+      }
+      function renderGeneralForm() {
+        var b = $id("set-boundary"), g = $id("set-goal");
+        if (b && document.activeElement !== b) b.value = String(state.settings.boundaryHour);
+        if (g && document.activeElement !== g) g.value = String(state.settings.ratioGoal);
+      }
+
+      // 每秒更新計時顯示；每 30 秒重畫今日數字（避開正在輸入的欄位）
+      function tick() {
+        if (isTimerRunning()) {
+          var txt = fmtClock(timerElapsedMs());
+          document.querySelectorAll('[data-live="timer"]').forEach(function (el) { el.textContent = txt; });
+        }
+      }
+      var lastLogicalToday = "";
+      function slowTick() {
+        var today = logicalToday();
+        if (lastLogicalToday && today !== lastLogicalToday && activeDate === lastLogicalToday) activeDate = today;
+        lastLogicalToday = today;
+        var ae = document.activeElement;
+        var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT");
+        if (!typing && !isModalOpen() && document.visibilityState === "visible") {
+          renderDateBar(); renderToday(); renderProjects();
+          if (currentView === "stats" && $id("viz-tip").style.display !== "block") renderStats();
+        }
+      }
+
+      // ==================== v1.1：統計分頁 ====================
+      var statsRange = 30;
+      var statsCalMonth = "";
+      var pickCalMonth = "";
+
+      function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+      function stdev(a) {
+        if (a.length < 2) return null;
+        var m = mean(a);
+        return Math.sqrt(a.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / a.length);
+      }
+      function fmtPct(v, digits) { return v == null ? "—" : v.toFixed(digits == null ? 1 : digits) + "%"; }
+      function fmtHours(min) { return min < 60 ? Math.round(min) + "<small>分</small>" : (min / 60).toFixed(1) + "<small>小時</small>"; }
+      function fmtHM(min) { min = Math.round(min); min = ((min % 1440) + 1440) % 1440; return pad2(Math.floor(min / 60)) + ":" + pad2(min % 60); }
+      function attr(s) { return escHtml(s).replace(/\n/g, "&#10;"); }
+      function niceMax(v) {
+        var steps = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+        for (var i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i];
+        return 100;
+      }
+      function roundedTopPath(x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h));
+        return "M" + x + "," + (y + h) + "V" + (y + r) + "Q" + x + "," + y + " " + (x + r) + "," + y +
+          "H" + (x + w - r) + "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) + "V" + (y + h) + "Z";
+      }
+      function labelEvery(n) { return n <= 7 ? 1 : (n <= 14 ? 2 : (n <= 31 ? 5 : 15)); }
+
+      // 區間內每天的數字（區間結尾＝今天）
+      function rangeRows(endDate, n) {
+        var rows = [], today = logicalToday();
+        for (var i = n - 1; i >= 0; i--) {
+          var date = shiftDate(endDate, -i), st = dayStats(date, true), d = peekDay(date);
+          var w = hmToMin(d.wake.t), s = hmToMin(d.sleep.t), live = false;
+          if (s != null) { if (w != null ? s <= w : s < 720) s += 1440; }
+          else if (w != null && date === today) { var nw = new Date(); s = nw.getHours() * 60 + nw.getMinutes(); if (s < w) s += 1440; live = true; }
+          rows.push({
+            date: date, st: st, pct: st.ratio == null ? null : st.ratio * 100, complete: st.ratio != null && !st.awakeLive,
+            wake: w, sleep: s, sleepLive: live
+          });
+        }
+        return rows;
+      }
+      function periodSummary(rows) {
+        var complete = rows.filter(function (r) { return r.complete; });
+        var hDone = 0, hTot = 0, projMin = 0;
+        rows.forEach(function (r) { hDone += r.st.habitsDone; hTot += r.st.habitsTotal; projMin += r.st.projMin; });
+        return {
+          avgPct: mean(complete.map(function (r) { return r.pct; })),
+          avgAwake: mean(complete.map(function (r) { return r.st.awake; })),
+          projMin: projMin,
+          habitRate: hTot ? hDone / hTot * 100 : null,
+          daysWithRatio: complete.length
+        };
+      }
+      function deltaText(cur, prev, kind) {
+        if (cur == null || prev == null) return "前期無資料可比較";
+        var d = cur - prev;
+        var arrow = Math.abs(d) < 0.05 ? "＝" : (d > 0 ? "▲" : "▼");
+        var v = kind === "min" ? fmtDur(Math.abs(d)) : Math.abs(d).toFixed(1) + (kind === "pp" ? " 個百分點" : "");
+        return arrow === "＝" ? "與前期相同" : "比前期 " + arrow + " " + v;
+      }
+
+      function trendSvg(rows, width) {
+        var H = 190, pl = 38, pr = 8, pt = 16, pb = 24, iw = Math.max(60, width - pl - pr), ih = H - pt - pb;
+        var goal = state.settings.ratioGoal;
+        var vals = rows.filter(function (r) { return r.pct != null; }).map(function (r) { return r.pct; });
+        var avg = mean(rows.filter(function (r) { return r.complete; }).map(function (r) { return r.pct; }));
+        var maxV = niceMax(Math.max.apply(null, [goal || 0, 5].concat(vals)));
+        var y = function (v) { return pt + ih - v / maxV * ih; };
+        var n = rows.length, slot = iw / n, gap = slot > 8 ? 2 : 1, bw = Math.max(1.5, Math.min(28, slot - gap));
+        var k = labelEvery(n);
+        var s = '<svg width="' + width + '" height="' + H + '" viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="每日投入比例趨勢">';
+        [0, maxV / 2, maxV].forEach(function (v) {
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? "#cbd5e1" : "#eef2f6") + '" stroke-width="1"/>' +
+            '<text x="' + (pl - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end" font-size="10" fill="#64748b">' + (v % 1 ? v.toFixed(1) : v) + '%</text>';
+        });
+        rows.forEach(function (r, i) {
+          var x0 = pl + slot * i, cx = x0 + slot / 2;
+          if (r.pct != null && r.pct > 0) {
+            var top = y(Math.min(r.pct, maxV)), h = pt + ih - top;
+            s += '<path d="' + roundedTopPath(cx - bw / 2, top, bw, h, bw >= 8 ? 4 : 1) + '" fill="' + (r.complete ? "#6366f1" : "#a5b4fc") + '"/>';
+          }
+          if ((n - 1 - i) % k === 0) {
+            s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#64748b">' + formatDateShort(r.date) + '</text>';
+          }
+          var tip = formatDateZh(r.date) + "\n" + (r.pct == null ? "沒有起床或就寢時間，無法計算" :
+            "投入比例 " + fmtPct(r.pct) + (r.complete ? "" : "（到目前為止）") + "\n計畫 " + fmtDur(r.st.projMin) + " ／ 清醒 " + fmtDur(r.st.awake));
+          s += '<rect x="' + x0 + '" y="' + pt + '" width="' + slot + '" height="' + (ih + pb) + '" fill="transparent" data-tip="' + attr(tip) + '"/>';
+        });
+        if (goal && goal <= maxV) {
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>' +
+            '<text x="' + (pl + iw) + '" y="' + (y(goal) - 5) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#334155" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">目標 ' + goal + '%</text>';
+        }
+        if (avg != null) {
+          var ya = y(Math.min(avg, maxV));
+          var labelY = goal && Math.abs(y(goal) - ya) < 14 ? ya + 13 : ya - 5;
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + ya + '" y2="' + ya + '" stroke="#312e81" stroke-width="2" pointer-events="none"/>' +
+            '<text x="' + (pl + 4) + '" y="' + labelY + '" font-size="10.5" font-weight="700" fill="#312e81" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">平均 ' + fmtPct(avg) + '</text>';
+        }
+        return s + '</svg>';
+      }
+
+      function routineSvg(rows, width) {
+        var vals = [];
+        rows.forEach(function (r) { if (r.wake != null) vals.push(r.wake); if (r.sleep != null) vals.push(r.sleep); });
+        if (!vals.length) return '<div class="empty">這段期間還沒有起床或就寢紀錄。</div>';
+        var lo = Math.floor((Math.min.apply(null, vals) - 30) / 60) * 60, hi = Math.ceil((Math.max.apply(null, vals) + 30) / 60) * 60;
+        if (hi - lo < 360) { var mid = (hi + lo) / 2; lo = Math.floor((mid - 180) / 60) * 60; hi = lo + 360; }
+        var H = 210, pl = 42, pr = 8, pt = 8, pb = 24, iw = Math.max(60, width - pl - pr), ih = H - pt - pb;
+        var y = function (m) { return pt + (m - lo) / (hi - lo) * ih; };
+        var n = rows.length, slot = iw / n, gap = slot > 8 ? 2 : 1, bw = Math.max(1.5, Math.min(22, slot - gap)), k = labelEvery(n);
+        var step = hi - lo > 720 ? 180 : 120;
+        var s = '<svg width="' + width + '" height="' + H + '" viewBox="0 0 ' + width + ' ' + H + '" role="img" aria-label="每日起床到就寢的時段">';
+        for (var t = Math.ceil(lo / step) * step; t <= hi; t += step) {
+          s += '<line x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#eef2f6"/>' +
+            '<text x="' + (pl - 6) + '" y="' + (y(t) + 3.5) + '" text-anchor="end" font-size="10" fill="#64748b">' + fmtHM(t) + '</text>';
+        }
+        rows.forEach(function (r, i) {
+          var x0 = pl + slot * i, cx = x0 + slot / 2;
+          if (r.wake != null && r.sleep != null) {
+            var y1 = y(r.wake), y2 = y(r.sleep);
+            s += '<rect x="' + (cx - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(2, y2 - y1) + '" rx="' + Math.min(4, bw / 2) + '" fill="' + (r.sleepLive ? "#c7d2fe" : "#818cf8") + '"/>';
+          } else if (r.wake != null || r.sleep != null) {
+            s += '<circle cx="' + cx + '" cy="' + y(r.wake != null ? r.wake : r.sleep) + '" r="' + Math.max(3, Math.min(5, bw / 2)) + '" fill="#4f46e5" stroke="#fff" stroke-width="2"/>';
+          }
+          if ((n - 1 - i) % k === 0) s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="#64748b">' + formatDateShort(r.date) + '</text>';
+          var d = peekDay(r.date);
+          var tip = formatDateZh(r.date) + "\n起床 " + (d.wake.t || "—") + " ／ 就寢 " + (d.sleep.t || (r.sleepLive ? "（還沒睡）" : "—")) +
+            (r.st.awake != null ? "\n清醒 " + fmtDur(r.st.awake) + (r.st.awakeLive ? "（到目前為止）" : "") : "");
+          s += '<rect x="' + x0 + '" y="' + pt + '" width="' + slot + '" height="' + (ih + pb) + '" fill="transparent" data-tip="' + attr(tip) + '"/>';
+        });
+        return s + '</svg>';
+      }
+
+      function bestStreak(h) {
+        var created = h.createdAt ? logicalDayOfTs(h.createdAt) : "";
+        var keys = Object.keys(state.days).filter(function (k) { return state.days[k].h[h.id]; }).sort();
+        var start = keys.length && (!created || keys[0] < created) ? keys[0] : created;
+        if (!start) return 0;
+        var today = logicalToday(), best = 0, cur = 0;
+        for (var d = start, guard = 0; d <= today && guard < 3700; d = shiftDate(d, 1), guard++) {
+          if (h.days.indexOf(weekdayOf(d)) === -1) continue;
+          var e = peekDay(d).h[h.id];
+          if (e && e.done) { cur++; if (cur > best) best = cur; }
+          else if (d !== today) cur = 0;
+        }
+        return best;
+      }
+
+      function calendarHtml(ym, target) {
+        var parts = ym.split("-").map(Number), y = parts[0], m = parts[1];
+        var today = logicalToday(), curYm = today.slice(0, 7);
+        var first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, dim = new Date(y, m, 0).getDate();
+        var html = '<div class="cal-nav"><button type="button" class="btn btn-sm" data-action="cal-month" data-target="' + target + '" data-dir="-1" aria-label="上個月">◀</button>' +
+          '<strong>' + y + ' 年 ' + m + ' 月</strong>' +
+          '<button type="button" class="btn btn-sm" data-action="cal-month" data-target="' + target + '" data-dir="1" aria-label="下個月"' + (ym >= curYm ? " disabled" : "") + '>▶</button></div>' +
+          '<div class="cal-grid">' + ["一", "二", "三", "四", "五", "六", "日"].map(function (w) { return '<div class="cal-wd">' + w + '</div>'; }).join("");
+        for (var i = 0; i < lead; i++) html += '<div class="cal-blank"></div>';
+        for (var dd = 1; dd <= dim; dd++) {
+          var date = y + "-" + pad2(m) + "-" + pad2(dd);
+          if (date > today) { html += '<button type="button" class="cal-cell" disabled><span class="cd">' + dd + '</span><span class="cr"></span></button>'; continue; }
+          var st = dayStats(date, true), cls = "";
+          if (st.habitsTotal) {
+            var rate = st.habitsDone / st.habitsTotal;
+            cls = rate === 0 ? "h0" : (rate <= 0.25 ? "h1" : (rate <= 0.5 ? "h2" : (rate <= 0.75 ? "h3" : (rate < 1 ? "h4" : "h5"))));
+          }
+          if (date === today) cls += " today";
+          if (target === "pick" && date === activeDate) cls += " sel";
+          var tip = formatDateZh(date) + "\n投入比例 " + (st.ratio == null ? "—" : fmtPct(st.ratio * 100) + (st.awakeLive ? "（到目前為止）" : "")) +
+            "\n計畫 " + fmtDur(st.projMin) + "\n習慣 " + (st.habitsTotal ? st.habitsDone + " / " + st.habitsTotal : "—");
+          html += '<button type="button" class="cal-cell ' + cls + '" data-action="cal-pick" data-target="' + target + '" data-date="' + date + '" aria-label="' + attr(tip.replace(/\n/g, "，")) + '">' +
+            '<span class="cd">' + dd + '</span><span class="cr">' + (st.ratio == null ? "" : Math.round(st.ratio * 100) + "%") + '</span></button>';
+        }
+        html += '</div><div class="heat-legend">習慣完成率　0%<span class="sw" style="background:#f1f5f9;"></span>' +
+          '<span class="sw" style="background:#dcfce7;"></span><span class="sw" style="background:#bbf7d0;"></span><span class="sw" style="background:#86efac;"></span>' +
+          '<span class="sw" style="background:#4ade80;"></span><span class="sw" style="background:#15803d;"></span>100%</div>' +
+          '<div class="meta" style="margin-top:3px;">格子裡的數字是當天的投入比例，白色表示那天沒有排定習慣。</div>';
+        return html;
+      }
+      function openCalendar() {
+        pickCalMonth = activeDate.slice(0, 7);
+        setHtml("pick-calendar", calendarHtml(pickCalMonth, "pick"));
+        openModal("modal-calendar");
+      }
+
+      function renderStats() {
+        var root = $id("stats-root"); if (!root) return;
+        var width = Math.max(260, (root.clientWidth || 340) - 28);
+        var today = logicalToday(), n = statsRange;
+        if (!statsCalMonth) statsCalMonth = today.slice(0, 7);
+        var rows = rangeRows(today, n), prevRows = rangeRows(shiftDate(today, -n), n);
+        var cur = periodSummary(rows), prev = periodSummary(prevRows);
+        var goal = state.settings.ratioGoal;
+        var html = '<div class="card"><div class="seg">' + [7, 14, 30, 90].map(function (k) {
+          return '<button type="button" data-action="stats-range" data-n="' + k + '" class="' + (k === n ? "on" : "") + '">' + k + ' 天</button>';
+        }).join("") + '</div><div class="meta" style="margin-top:8px;">' + formatDateShort(rows[0].date) + ' – ' + formatDateShort(today) + '，與再往前 ' + n + ' 天比較</div></div>';
+
+        // 摘要
+        html += '<div class="card"><div class="tiles">' +
+          '<div class="tile"><div class="tl">平均投入比例</div><div class="tv">' + (cur.avgPct == null ? "—" : cur.avgPct.toFixed(1) + "<small>%</small>") + '</div><div class="td">' + deltaText(cur.avgPct, prev.avgPct, "pp") + '</div></div>' +
+          '<div class="tile"><div class="tl">計畫總投入</div><div class="tv">' + fmtHours(cur.projMin) + '</div><div class="td">' + deltaText(cur.projMin, prev.projMin || null, "min") + '</div></div>' +
+          '<div class="tile"><div class="tl">習慣完成率</div><div class="tv">' + (cur.habitRate == null ? "—" : Math.round(cur.habitRate) + "<small>%</small>") + '</div><div class="td">' + deltaText(cur.habitRate, prev.habitRate, "pp") + '</div></div>' +
+          '<div class="tile"><div class="tl">平均清醒時間</div><div class="tv">' + (cur.avgAwake == null ? "—" : fmtHours(cur.avgAwake)) + '</div><div class="td">完整紀錄 ' + cur.daysWithRatio + ' 天</div></div>' +
+          '</div></div>';
+
+        // 投入比例趨勢
+        html += '<div class="card"><div class="card-title"><span>📊 投入比例趨勢</span><span class="meta">點長條看明細</span></div>' +
+          '<div class="chart">' + trendSvg(rows, width) + '</div>' +
+          '<div class="chart-legend"><span><i class="lg-bar" style="background:#6366f1;"></i>每日投入比例</span>' +
+          '<span><i class="lg-bar" style="background:#a5b4fc;"></i>今天（到目前為止）</span>' +
+          (cur.avgPct != null ? '<span><i class="lg-line"></i>平均</span>' : "") +
+          (goal ? '<span><i class="lg-dash"></i>目標</span>' : "") + '</div>' +
+          '<div class="meta" style="margin-top:6px;">平均只計算有起床和就寢時間的完整日子。</div></div>';
+
+        // 計畫分布
+        var pm = {}, padv = {};
+        rows.forEach(function (r) {
+          var d = peekDay(r.date);
+          Object.keys(d.p).forEach(function (pid) { pm[pid] = (pm[pid] || 0) + d.p[pid].min; if (entryHasProgress(d.p[pid])) padv[pid] = (padv[pid] || 0) + 1; });
+        });
+        if (isTimerRunning() && state.timer.date >= rows[0].date) pm[state.timer.pid] = (pm[state.timer.pid] || 0) + timerElapsedMs() / 60000;
+        var plist = state.projects.filter(function (p) { return !p.deletedAt && (!p.archivedAt || pm[p.id] || padv[p.id]); })
+          .sort(function (a, b) { return ((pm[b.id] || 0) - (pm[a.id] || 0)) || byOrder(a, b); });
+        var total = plist.reduce(function (t, p) { return t + (pm[p.id] || 0); }, 0);
+        var maxMin = plist.reduce(function (t, p) { return Math.max(t, pm[p.id] || 0); }, 0);
+        html += '<div class="card"><div class="card-title"><span>🎯 計畫投入分布</span><span class="meta">共 ' + fmtDur(total) + '</span></div>';
+        if (!plist.length) html += '<div class="empty">還沒有計畫。</div>';
+        plist.forEach(function (p) {
+          var mins = pm[p.id] || 0, share = total ? mins / total * 100 : 0;
+          html += '<div class="dist-row"><div class="dist-head"><span class="nm"><span class="dot" style="background:' + p.color + ';"></span>' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) +
+            (p.archivedAt ? ' <span class="badge badge-slate">已封存</span>' : "") + '</span>' +
+            '<span class="val">' + fmtDur(mins) + (total ? " · " + Math.round(share) + "%" : "") + " · 推進 " + (padv[p.id] || 0) + " 天</span></div>" +
+            '<div class="dist-track"><div class="dist-fill" style="width:' + (maxMin ? Math.max(mins > 0 ? 1.5 : 0, mins / maxMin * 100) : 0).toFixed(1) + '%;background:' + p.color + ';"></div></div></div>';
+        });
+        html += '</div>';
+
+        // 習慣
+        var hl = liveHabits();
+        html += '<div class="card"><div class="card-title"><span>✅ 習慣完成狀況</span><span class="meta">🔥 目前連續 ｜ 最佳紀錄</span></div>';
+        if (!hl.length) html += '<div class="empty">還沒有習慣。</div>';
+        var stripDays = rows.slice(-Math.min(n, 30));
+        hl.forEach(function (h) {
+          var done = 0, tot = 0;
+          rows.forEach(function (r) {
+            if (countedHabits(r.date).indexOf(h) === -1) return;
+            tot++; var e = peekDay(r.date).h[h.id]; if (e && e.done) done++;
+          });
+          var rate = tot ? done / tot * 100 : null;
+          html += '<div class="dist-row"><div class="dist-head"><span class="nm">' + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</span>' +
+            '<span class="val">' + (tot ? done + "/" + tot + " 天 · " + Math.round(rate) + "%" : "期間內未排定") + " · 🔥 " + habitStreak(h, today) + " ｜ " + bestStreak(h) + "</span></div>" +
+            '<div class="hab-strip" style="grid-template-columns:repeat(' + stripDays.length + ',1fr);">' + stripDays.map(function (r) {
+              var counted = countedHabits(r.date).indexOf(h) !== -1, sched = h.days.indexOf(weekdayOf(r.date)) !== -1;
+              var e = peekDay(r.date).h[h.id], isDone = Boolean(e && e.done);
+              var cls = isDone ? "done" : (counted ? "" : (sched ? "na" : "off"));
+              var tip = formatDateZh(r.date) + "\n" + h.name + "：" + (isDone ? "✓ 做到了" : (counted ? "沒做到" : (sched ? "還沒建立這個習慣" : "這天不用做")));
+              return '<span class="' + cls + '" data-tip="' + attr(tip) + '"></span>';
+            }).join("") + '</div></div>';
+        });
+        if (hl.length) html += '<div class="chart-legend"><span><i class="lg-bar" style="background:#16a34a;"></i>做到</span><span><i class="lg-bar" style="background:#e2e8f0;"></i>沒做到</span>' +
+          '<span><i class="lg-bar" style="border:1px dashed #cbd5e1;"></i>不用做</span>' + (n > 30 ? '<span>長條只顯示最近 30 天</span>' : "") + '</div>';
+        html += '</div>';
+
+        // 作息
+        var wakes = rows.filter(function (r) { return r.wake != null; }).map(function (r) { return r.wake; });
+        var sleeps = rows.filter(function (r) { return r.sleep != null && !r.sleepLive; }).map(function (r) { return r.sleep; });
+        var sdW = stdev(wakes), sdS = stdev(sleeps);
+        html += '<div class="card"><div class="card-title"><span>🛏️ 作息規律度</span><span class="meta">每天從起床到就寢</span></div>' +
+          '<div class="stat-line"><div>平均起床<strong>' + (wakes.length ? fmtHM(mean(wakes)) : "—") + '</strong>' + (sdW != null ? "波動 ±" + Math.round(sdW) + " 分" : "&nbsp;") + '</div>' +
+          '<div>平均就寢<strong>' + (sleeps.length ? fmtHM(mean(sleeps)) : "—") + '</strong>' + (sdS != null ? "波動 ±" + Math.round(sdS) + " 分" : "&nbsp;") + '</div>' +
+          '<div>平均清醒<strong>' + (cur.avgAwake == null ? "—" : (cur.avgAwake / 60).toFixed(1) + " 時") + '</strong>&nbsp;</div></div>' +
+          '<div class="chart">' + routineSvg(rows, width) + '</div>' +
+          '<div class="meta" style="margin-top:6px;">波動是起床或就寢時間的標準差，數字越小代表作息越規律。</div></div>';
+
+        // 月曆
+        html += '<div class="card"><div class="card-title"><span>📅 月曆</span><span class="meta">點日期可查看或補記</span></div>' + calendarHtml(statsCalMonth, "stats") + '</div>';
+
+        // 表格檢視
+        html += '<div class="card"><details class="tbl"><summary>📋 表格檢視（' + n + ' 天）</summary><div class="table-scroll"><table class="data"><thead><tr><th>日期</th><th>起床</th><th>就寢</th><th>清醒</th><th>計畫</th><th>比例</th><th>習慣</th></tr></thead><tbody>' +
+          rows.slice().reverse().map(function (r) {
+            var d = peekDay(r.date);
+            return '<tr><td>' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</td><td>' + (d.wake.t || "—") + '</td><td>' + (d.sleep.t || "—") + '</td>' +
+              '<td>' + (r.st.awake == null ? "—" : (r.st.awake / 60).toFixed(1) + "h") + '</td><td>' + Math.round(r.st.projMin) + ' 分</td>' +
+              '<td>' + fmtPct(r.pct) + '</td><td>' + (r.st.habitsTotal ? r.st.habitsDone + "/" + r.st.habitsTotal : "—") + '</td></tr>';
+          }).join("") + '</tbody></table></div></details></div>';
+
+        root.innerHTML = html;
+      }
+
+      // 圖表提示框（滑鼠移過或手指點一下）
+      function showTip(text, x, y) {
+        var t = $id("viz-tip"); if (!t) return;
+        t.textContent = text; t.style.display = "block";
+        var r = t.getBoundingClientRect();
+        var left = clamp(x - r.width / 2, 8, window.innerWidth - r.width - 8);
+        var top = y - r.height - 14; if (top < 8) top = y + 18;
+        t.style.left = left + "px"; t.style.top = top + "px";
+      }
+      function hideTip() { var t = $id("viz-tip"); if (t) t.style.display = "none"; }
+
+      // ==================== 修改資料 ====================
+      async function commit(msg) {
+        await saveState();
+        renderAll();
+        markDirty();
+        if (msg) showToast(msg);
+      }
+      function setTime(field, t) {
+        var d = dayOf(activeDate);
+        d[field] = { t: t, u: stamp() };
+      }
+      function addMinutes(date, pid, mins) {
+        var d = dayOf(date);
+        var e = d.p[pid] || { adv: false, min: 0, note: "", u: 0 };
+        d.p[pid] = { adv: true, min: clamp(e.min + mins, 0, 1440), note: e.note, u: stamp() };
+      }
+      function stopTimerInternal() {
+        var t = state.timer;
+        var mins = Math.round(timerElapsedMs() / 60000);
+        var info = { pid: t.pid, date: t.date, mins: mins };
+        if (mins >= 1 && findProject(t.pid)) addMinutes(t.date, t.pid, mins);
+        state.timer = { pid: "", start: 0, date: "", u: stamp() };
+        return info;
+      }
+      async function startTimer(pid) {
+        var p = findProject(pid); if (!p) return;
+        var msg = "";
+        if (isTimerRunning()) {
+          if (state.timer.pid === pid) return;
+          var prev = stopTimerInternal();
+          var pp = findProject(prev.pid);
+          msg = (pp ? pp.name : "上一個計畫") + " 記錄 " + fmtDur(prev.mins) + "，";
+        }
+        state.timer = { pid: pid, start: Date.now(), date: logicalToday(), u: stamp() };
+        await commit("▶ " + msg + "開始計時：" + p.name);
+      }
+      async function stopTimer() {
+        if (!isTimerRunning()) return;
+        var info = stopTimerInternal();
+        var p = findProject(info.pid);
+        await commit(info.mins >= 1 ? "■ " + (p ? p.name : "計畫") + " 記錄 " + fmtDur(info.mins) : "■ 已停止（不到 1 分鐘，不記錄）");
+        if (info.mins > LONG_TIMER_MIN && p) {
+          openEntry(info.date, info.pid);
+          showToast("計時超過 " + (LONG_TIMER_MIN / 60) + " 小時，如果忘了停止，請在這裡修正");
+        }
+      }
+      function openEntry(date, pid) {
+        var p = findProject(pid); if (!p) return;
+        entryCtx = { date: date, pid: pid };
+        var e = peekDay(date).p[pid] || { adv: false, min: 0, note: "" };
+        setText("entry-title", (p.emoji ? p.emoji + " " : "") + p.name);
+        setText("entry-date-text", formatDateZh(date) + (isTimerRunning() && state.timer.pid === pid && state.timer.date === date ? "　⏱️ 計時中的時間會在停止時另外加上" : ""));
+        $id("entry-min").value = e.min ? String(e.min) : "";
+        $id("entry-adv").checked = entryHasProgress(e);
+        $id("entry-note").value = e.note || "";
+        openModal("modal-entry");
+      }
+      function openItem(kind, id) {
+        var isP = kind === "project";
+        var x = id ? (isP ? findProject(id) : findHabit(id)) : null;
+        if (!x) {
+          var count = isP ? liveProjects().length : liveHabits().length, max = isP ? MAX_PROJECTS : MAX_HABITS;
+          if (count >= max) { showToast((isP ? "計畫" : "習慣") + "最多 " + max + " 個，請先封存不再進行的項目"); return; }
+        }
+        $id("item-kind").value = kind;
+        $id("item-id").value = x ? x.id : "";
+        setText("item-title", (x ? "編輯" : "新增") + (isP ? "計畫" : "習慣"));
+        $id("item-name").value = x ? x.name : "";
+        $id("item-emoji").value = x ? x.emoji : "";
+        $id("item-name").placeholder = isP ? "例如：寫書、學日文、開發 App" : "例如：運動 30 分鐘、冥想、閱讀";
+        $id("item-color-group").style.display = isP ? "" : "none";
+        $id("item-days-group").style.display = isP ? "none" : "";
+        if (isP) {
+          var used = liveProjects().map(function (p) { return p.color; });
+          var col = x ? x.color : (PROJECT_COLORS.filter(function (c) { return used.indexOf(c) === -1; })[0] || PROJECT_COLORS[0]);
+          $id("item-color").value = col;
+          $id("item-palette").innerHTML = PROJECT_COLORS.map(function (c) {
+            return '<button type="button" class="swatch' + (c === col ? " on" : "") + '" style="background:' + c + ';" data-action="pick-color" data-color="' + c + '" aria-label="顏色"></button>';
+          }).join("");
+        } else {
+          var days = x ? x.days : ALL_DAYS;
+          $id("item-days").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+            return '<label><input type="checkbox" value="' + d + '"' + (days.indexOf(d) !== -1 ? " checked" : "") + ' /><span>' + WEEKDAY_ZH[d] + '</span></label>';
+          }).join("");
+        }
+        openModal("modal-item");
+        if (!x) setTimeout(function () { $id("item-name").focus(); }, 150);
+      }
+      async function saveItem() {
+        var kind = $id("item-kind").value, id = $id("item-id").value, isP = kind === "project";
+        var name = $id("item-name").value.trim();
+        if (!name) { showToast("請輸入名稱"); return; }
+        var emoji = $id("item-emoji").value.trim();
+        var now = stamp();
+        var list = isP ? state.projects : state.habits;
+        var x = id ? list.filter(function (i) { return i.id === id; })[0] : null;
+        var days = [];
+        if (!isP) {
+          $id("item-days").querySelectorAll("input:checked").forEach(function (c) { days.push(Number(c.value)); });
+          days = ALL_DAYS.filter(function (d) { return days.indexOf(d) !== -1; });
+          if (!days.length) { showToast("請至少選一天"); return; }
+        }
+        if (x) {
+          x.name = name; x.emoji = emoji; x.updatedAt = now;
+          if (isP) x.color = $id("item-color").value; else x.days = days;
+        } else {
+          var live = isP ? liveProjects() : liveHabits();
+          if (live.length >= (isP ? MAX_PROJECTS : MAX_HABITS)) { showToast("已達上限"); return; }
+          var maxOrder = list.reduce(function (m, i) { return Math.max(m, i.order); }, -1);
+          var item = { id: uid(isP ? "p" : "h"), name: name, emoji: emoji, order: maxOrder + 1, createdAt: now, archivedAt: 0, updatedAt: now, deletedAt: 0 };
+          if (isP) item.color = $id("item-color").value; else item.days = days;
+          list.push(isP ? normalizeProject(item, list.length) : normalizeHabit(item, list.length));
+        }
+        closeModal("modal-item");
+        await commit("✓ 已儲存「" + name + "」");
+      }
+      async function moveItem(kind, id, dir) {
+        var list = kind === "project" ? liveProjects() : liveHabits();
+        var i = list.findIndex(function (x) { return x.id === id; }), j = i + dir;
+        if (i < 0 || j < 0 || j >= list.length) return;
+        // 重新編號，避免舊資料 order 重複
+        list.forEach(function (x, k) { if (x.order !== k) { x.order = k; x.updatedAt = stamp(); } });
+        var a = list[i], b = list[j], t = a.order;
+        a.order = b.order; b.order = t;
+        a.updatedAt = stamp(); b.updatedAt = stamp();
+        await commit();
+      }
+      async function archiveItem(kind, id, restore) {
+        var isP = kind === "project";
+        var x = isP ? findProject(id) : findHabit(id); if (!x) return;
+        if (restore) {
+          var count = isP ? liveProjects().length : liveHabits().length, max = isP ? MAX_PROJECTS : MAX_HABITS;
+          if (count >= max) { showToast("進行中的" + (isP ? "計畫" : "習慣") + "已達 " + max + " 個，請先封存其他項目"); return; }
+          x.archivedAt = 0;
+        } else {
+          if (isP && isTimerRunning() && state.timer.pid === id) stopTimerInternal();
+          x.archivedAt = Date.now();
+        }
+        x.updatedAt = stamp();
+        await commit(restore ? "✓ 已還原「" + x.name + "」" : "🗄️ 已封存「" + x.name + "」，歷史紀錄仍保留");
+      }
+      async function deleteItem(kind, id) {
+        var isP = kind === "project";
+        var x = isP ? findProject(id) : findHabit(id); if (!x) return;
+        var ok = await askConfirm("刪除「" + x.name + "」？", "刪除後，這個" + (isP ? "計畫" : "習慣") + "過去的紀錄也不會再出現在統計中，所有同步的裝置都會一起刪除。<br>只是暫停的話，建議保持「封存」就好。", "刪除", true);
+        if (!ok) return;
+        x.deletedAt = stamp(); x.updatedAt = x.deletedAt;
+        await commit("已刪除「" + x.name + "」");
+      }
+
+      // ==================== GitHub 同步設定 ====================
+      var ghCfg = { owner: "", repo: "", branch: "main", path: DEFAULT_SYNC_PATH, token: "", password: "", autoSync: true, lastSyncAt: 0, pendingChanges: false };
+      var syncStatus = "idle"; // idle | syncing | synced | dirty | offline | netwait | error
+      var syncErrorMsg = "";
+      var pushDebounceTimer = null, lastPullAttemptAt = 0, localEditSeq = 0;
+      var retryTimer = null, retryDelayMs = 0, nextRetryAt = 0;
+
+      function loadGhCfg() {
+        try {
+          var o = JSON.parse(localStorage.getItem(LS_GH_KEY) || "null");
+          if (o && typeof o === "object") Object.keys(ghCfg).forEach(function (k) { if (o[k] !== undefined) ghCfg[k] = o[k]; });
+        } catch (e) {}
+        ghCfg.branch = ghCfg.branch || "main";
+        ghCfg.path = ghCfg.path || DEFAULT_SYNC_PATH;
+      }
+      function saveGhCfg() { try { localStorage.setItem(LS_GH_KEY, JSON.stringify(ghCfg)); } catch (e) {} }
+      function syncGhFormFromCfg() {
+        $id("gh-owner").value = ghCfg.owner || "";
+        $id("gh-repo").value = ghCfg.repo || "";
+        $id("gh-branch").value = ghCfg.branch || "main";
+        $id("gh-path").value = ghCfg.path || DEFAULT_SYNC_PATH;
+        $id("gh-token").value = ghCfg.token || "";
+        $id("gh-pass").value = ghCfg.password || "";
+        $id("gh-auto-sync").checked = ghCfg.autoSync !== false;
+      }
+      function isGhConfigured() { return Boolean(ghCfg.owner && ghCfg.repo && ghCfg.token && ghCfg.password); }
+
+      function updateSyncUI() {
+        var pill = $id("sync-pill"), banner = $id("sync-status-banner"), box = $id("sync-scope-box");
+        if (box) {
+          var dayCount = Object.keys(state.days).length;
+          box.innerHTML = "📦 <strong>同步範圍</strong>：計畫 <strong>" + liveProjects().length + "</strong> 個（封存 " + archivedProjects().length + "）｜ 習慣 <strong>" +
+            liveHabits().length + "</strong> 個（封存 " + archivedHabits().length + "）｜ 紀錄 <strong>" + dayCount + "</strong> 天｜計時器與一般設定";
+        }
+        var txt = "☁️ 未設定", cls = "", bCls = "", bTxt = "☁️ 尚未設定 GitHub 私人庫同步，資料目前只存在這台裝置";
+        var lastStr = ghCfg.lastSyncAt ? "（上次同步：" + new Date(ghCfg.lastSyncAt).toLocaleTimeString("zh-TW", { hour12: false }) + "）" : "";
+        if (!isGhConfigured()) { /* 預設 */ }
+        else if (!navigator.onLine) {
+          txt = ghCfg.pendingChanges ? "⚡ 離線・待上傳" : "⚡ 離線"; cls = ghCfg.pendingChanges ? "dirty" : "";
+          bTxt = ghCfg.pendingChanges ? "⚡ 目前離線：有尚未上傳的變更，已存在本機，連線後會自動同步" : "⚡ 目前離線：可照常記錄，連線後會自動同步";
+        } else if (syncStatus === "netwait") {
+          var secs = Math.max(0, Math.round((nextRetryAt - Date.now()) / 1000));
+          txt = "⚡ 等待連線"; cls = "dirty";
+          bTxt = "⚡ 暫時連不上 GitHub，變更已存在本機" + (ghCfg.autoSync !== false ? "，約 " + secs + " 秒後自動重試" : "，請稍後按「立即同步」");
+        } else if (syncStatus === "syncing") { txt = "↻ 同步中"; bTxt = "↻ 正在與 GitHub 私人儲存庫加密雙向同步..."; }
+        else if (syncStatus === "synced") { txt = "✓ 已同步"; cls = "synced"; bCls = "ok"; bTxt = "✓ 雙向加密同步完成 " + lastStr; }
+        else if (syncStatus === "dirty") { txt = "↑ 待上傳"; cls = "dirty"; bTxt = "↑ 本機有新變更，幾秒後會自動加密上傳..."; }
+        else if (syncStatus === "error") { txt = "⚠️ 異常"; cls = "error"; bCls = "err"; bTxt = "⚠️ 同步異常：" + (syncErrorMsg || "請檢查設定與網路"); }
+        else { txt = "☁️ 就緒"; bTxt = "☁️ 已就緒 " + lastStr; }
+        if (pill) { pill.textContent = txt; pill.className = "sync-pill " + cls; }
+        if (banner) { banner.textContent = bTxt; banner.className = "sync-status-banner " + bCls; }
+      }
+
+      function markDirty() {
+        localEditSeq++;
+        if (!isGhConfigured()) { updateSyncUI(); return; }
+        if (!ghCfg.pendingChanges) { ghCfg.pendingChanges = true; saveGhCfg(); }
+        if (syncStatus !== "syncing") syncStatus = "dirty";
+        updateSyncUI();
+        if (ghCfg.autoSync !== false && navigator.onLine) {
+          clearTimeout(pushDebounceTimer);
+          pushDebounceTimer = setTimeout(function () { syncWithGitHub(false, true); }, 5000);
+        }
+      }
+      // 網路失敗後 15 秒起、倍增到最多 5 分鐘自動重試
+      function scheduleRetry(isFollowUp) {
+        clearTimeout(retryTimer);
+        if (!isGhConfigured() || ghCfg.autoSync === false) return;
+        if (isFollowUp) nextRetryAt = Date.now() + 1500;
+        else { retryDelayMs = Math.min(300000, Math.max(15000, retryDelayMs * 2)); nextRetryAt = Date.now() + retryDelayMs; }
+        retryTimer = setTimeout(function () { syncWithGitHub(false, true); }, Math.max(0, nextRetryAt - Date.now()));
+      }
+
+      // ==================== GitHub API ====================
+      async function ghFetch(url, init, timeoutMs) {
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 30000) : null;
+        try {
+          return await fetch(url, Object.assign({}, init || {}, ctrl ? { signal: ctrl.signal } : {}));
+        } catch (e) {
+          var err = new Error(e && e.name === "AbortError" ? "連線逾時" : "無法連上 GitHub");
+          err.isNetwork = true; throw err;
+        } finally { if (timer) clearTimeout(timer); }
+      }
+      function isNetworkError(err) {
+        if (!err) return false;
+        if (err.isNetwork) return true;
+        return err instanceof TypeError && /load failed|failed to fetch|network|connection/i.test(String(err.message || ""));
+      }
+      function ghRepoBase() { return "https://api.github.com/repos/" + encodeURIComponent(ghCfg.owner) + "/" + encodeURIComponent(ghCfg.repo); }
+      function ghContentsUrl(withRef) {
+        return ghRepoBase() + "/contents/" + ghCfg.path.split("/").map(encodeURIComponent).join("/") +
+          (withRef ? "?ref=" + encodeURIComponent(ghCfg.branch || "main") : "");
+      }
+      function ghHeaders(accept) { return { "Authorization": "Bearer " + ghCfg.token, "Accept": accept || "application/vnd.github+json" }; }
+      async function ghError(r, action) {
+        var msg = "";
+        try {
+          var j = await r.clone().json();
+          if (j && j.message) msg = String(j.message);
+          if (j && Array.isArray(j.errors)) msg += " " + j.errors.map(function (e) { return (e && (e.code || e.message)) || ""; }).join(" ");
+        } catch (e) {}
+        msg = msg.trim();
+        var low = msg.toLowerCase(), tail = msg ? "（GitHub：" + msg + "）" : "";
+        if (r.status === 401) return new Error("權杖無效或已過期 (401)，請更新 Fine-grained PAT");
+        if (r.status === 404) return new Error("找不到儲存庫，或權杖沒有這個儲存庫的權限 (404)");
+        if (/too[_ ]large|too big|larger than|exceeds/.test(low)) return new Error(action + "失敗：雲端同步檔案過大 (" + r.status + ")" + tail);
+        if (r.status === 403 || r.status === 429) {
+          var remain = r.headers && r.headers.get ? r.headers.get("x-ratelimit-remaining") : null;
+          if (low.indexOf("rate limit") >= 0 || remain === "0") return new Error("GitHub API 呼叫次數已達上限 (" + r.status + ")，請稍後再試");
+          return new Error("權限不足 (403)，請確認 PAT 已開啟這個儲存庫的 Contents: Read and write" + tail);
+        }
+        return new Error(action + "失敗 (" + r.status + ")" + tail);
+      }
+      async function ghGetMeta() {
+        var r = await ghFetch(ghContentsUrl(true), { headers: ghHeaders("application/vnd.github.object+json"), cache: "no-store" }, 30000);
+        if (r.status === 404) {
+          // 區分「檔案還不存在」與「儲存庫不存在／無權限」
+          var rr = await ghFetch(ghRepoBase(), { headers: ghHeaders(), cache: "no-store" }, 30000);
+          if (!rr.ok) throw await ghError(rr, "讀取儲存庫");
+          return { exists: false, sha: null, content: "" };
+        }
+        if (!r.ok) throw await ghError(r, "GitHub 讀取");
+        var j = await r.json();
+        if (!j || (j.type && j.type !== "file")) throw new Error("同步路徑不是檔案，請確認「同步檔案路徑」設定");
+        return { exists: true, sha: j.sha, size: num(j.size, 0), content: (j.encoding === "base64" && typeof j.content === "string") ? j.content : "" };
+      }
+      async function ghFetchFile() {
+        var meta = await ghGetMeta();
+        if (!meta.exists) return { exists: false, sha: null, data: null, needsRewrite: true };
+        var rawText;
+        if (meta.content && meta.content.trim()) rawText = new TextDecoder("utf-8").decode(fromB64(meta.content));
+        else {
+          var br = await ghFetch(ghRepoBase() + "/git/blobs/" + encodeURIComponent(meta.sha), { headers: ghHeaders("application/vnd.github.raw+json"), cache: "no-store" }, 60000);
+          if (!br.ok) throw await ghError(br, "GitHub Blob 讀取");
+          rawText = await br.text();
+        }
+        if (typeof rawText !== "string" || !rawText.trim()) throw new Error("雲端檔案內容是空的，已中止同步以保護資料");
+        var env;
+        try { env = JSON.parse(rawText); } catch (e) { throw new Error("雲端檔案不是有效的 JSON，已中止同步以保護資料"); }
+        var data = await decryptPayload(env, ghCfg.password);
+        var isCurrent = Boolean(typeof env.ciphertext === "string" && (!CAN_GZIP || env.comp === "gzip"));
+        return { exists: true, sha: meta.sha, data: data, needsRewrite: !isCurrent };
+      }
+      async function ghPutFile(dataset, sha) {
+        var env = await encryptPayload(dataset, ghCfg.password);
+        var body = { message: "sync daily-progress " + new Date().toISOString(), content: toB64(new TextEncoder().encode(JSON.stringify(env))), branch: ghCfg.branch || "main" };
+        if (sha) body.sha = sha;
+        var h = ghHeaders("application/vnd.github+json"); h["Content-Type"] = "application/json";
+        var r = await ghFetch(ghContentsUrl(false), { method: "PUT", headers: h, body: JSON.stringify(body) }, 90000);
+        if (r.status === 409) { var e1 = new Error("CONFLICT_409"); e1.code = 409; throw e1; }
+        if (r.status === 422) {
+          var m422 = "";
+          try { m422 = String(((await r.clone().json()) || {}).message || ""); } catch (e) {}
+          if (/sha/i.test(m422)) { var e2 = new Error("CONFLICT_409"); e2.code = 409; throw e2; }
+        }
+        if (!r.ok) throw await ghError(r, "GitHub 上傳");
+        return true;
+      }
+
+      // auto = true：自動觸發（開啟、切回前景、編輯後、連線恢復、重試），網路失敗時不跳提示
+      async function syncWithGitHub(forceOverwrite, auto) {
+        if (!isGhConfigured()) { if (!auto) showToast("請先填寫 GitHub 帳號、儲存庫、權杖與加密密碼"); return; }
+        if (!navigator.onLine) {
+          syncStatus = "offline"; updateSyncUI();
+          if (!auto) showToast("目前離線：資料已存在本機，連線後會自動同步");
+          return;
+        }
+        if (syncStatus === "syncing") return;
+        clearTimeout(retryTimer);
+        clearTimeout(pushDebounceTimer);
+        var seqAtStart = localEditSeq;
+        lastPullAttemptAt = Date.now();
+        syncStatus = "syncing"; syncErrorMsg = ""; updateSyncUI();
+        try {
+          for (var attempt = 0; attempt < 3; attempt++) {
+            try {
+              var remote;
+              if (forceOverwrite) {
+                var meta = await ghGetMeta();
+                remote = { exists: meta.exists, sha: meta.sha, data: null, needsRewrite: true };
+              } else {
+                remote = await ghFetchFile(); // 下載或解密失敗會直接中止，絕不覆蓋雲端
+              }
+              var merged = forceOverwrite ? normalizeDataset(state) : mergeDatasets(state, remote.data);
+              var needUpload = forceOverwrite || !remote.exists || remote.needsRewrite ||
+                canonicalJson(merged) !== canonicalJson(normalizeDataset(remote.data));
+              var changedLocal = canonicalJson(merged) !== canonicalJson(normalizeDataset(state));
+              state = merged;
+              await saveState();
+              if (needUpload) await ghPutFile(state, remote.sha);
+              retryDelayMs = 0;
+              ghCfg.lastSyncAt = Date.now();
+              if (localEditSeq === seqAtStart) { syncStatus = "synced"; ghCfg.pendingChanges = false; }
+              else { syncStatus = "dirty"; scheduleRetry(true); }
+              saveGhCfg();
+              if (changedLocal || !auto) renderAll(); else updateSyncUI();
+              maybeAutoCheckRepoUsage();
+              if (!auto || forceOverwrite) {
+                showToast(forceOverwrite ? "✓ 已用本機資料重新加密覆蓋雲端" : (needUpload ? "✓ 雙向加密同步完成" : "✓ 已是最新（雲端內容相同）"));
+              }
+              return;
+            } catch (err) {
+              if (err && err.code === 409 && attempt < 2) continue;
+              throw err;
+            }
+          }
+        } catch (err) {
+          if (isNetworkError(err)) {
+            syncStatus = navigator.onLine ? "netwait" : "offline";
+            if (navigator.onLine) scheduleRetry(false);
+            updateSyncUI();
+            if (!auto) showToast("⚡ 暫時連不上 GitHub：資料已存在本機，" + (ghCfg.autoSync !== false ? "稍後會自動重試" : "請稍後再同步"));
+            return;
+          }
+          syncStatus = "error";
+          syncErrorMsg = err && err.message ? err.message : "同步失敗";
+          updateSyncUI();
+          showToast("⚠️ 同步失敗：" + syncErrorMsg);
+        }
+      }
+
+      // ==================== 配對碼 ====================
+      function copyTextCompat(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+      async function copyText(text) {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+        return copyTextCompat(text);
+      }
+      function encodePairingCode(includePass) {
+        var payload = { o: ghCfg.owner, r: ghCfg.repo, b: ghCfg.branch || "main", p: ghCfg.path || DEFAULT_SYNC_PATH, t: ghCfg.token, k: includePass ? ghCfg.password : "" };
+        return PAIRING_PREFIX + ":" + toB64(new TextEncoder().encode(JSON.stringify(payload))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function decodePairingCode(raw) {
+        var m = String(raw || "").match(new RegExp(PAIRING_PREFIX + ":([A-Za-z0-9\\-_]+)"));
+        if (!m) {
+          if (/SS2:/.test(String(raw))) throw new Error("這是穩糖生活的配對碼，請到日日推進的設定頁複製 DP1 開頭的配對碼");
+          throw new Error("找不到 " + PAIRING_PREFIX + ": 開頭的配對碼");
+        }
+        var o = JSON.parse(new TextDecoder("utf-8").decode(fromB64(m[1])));
+        if (!o || !o.o || !o.r || !o.t) throw new Error("配對碼內容不完整");
+        return o;
+      }
+
+      // ==================== 儲存庫用量檢查 ====================
+      // 門檻依 GitHub 文件：儲存庫建議 < 1 GB、強烈建議 < 5 GB；單檔 50 MB 警告、100 MB 拒絕
+      var REPO_NEAR_KB = 750 * 1024, REPO_IDEAL_KB = 1024 * 1024, REPO_STRONG_KB = 5 * 1024 * 1024;
+      var FILE_WARN_BYTES = 50 * 1024 * 1024, FILE_LIMIT_BYTES = 100 * 1024 * 1024;
+      var REPO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+      var repoStats = null, repoChecking = false, repoCheckError = "";
+      function repoStatsKey() { return (ghCfg.owner + "/" + ghCfg.repo + "@" + (ghCfg.branch || "main") + ":" + ghCfg.path).toLowerCase(); }
+      function loadRepoStats() {
+        try { var o = JSON.parse(localStorage.getItem(LS_REPO_STATS_KEY) || "null"); repoStats = (o && o.key === repoStatsKey()) ? o : null; }
+        catch (e) { repoStats = null; }
+      }
+      function saveRepoStats() { try { localStorage.setItem(LS_REPO_STATS_KEY, JSON.stringify(repoStats)); } catch (e) {} }
+      function fmtBytes(bytes) {
+        var b = num(bytes, 0);
+        if (b >= 1073741824) return (b / 1073741824).toFixed(2) + " GB";
+        if (b >= 1048576) return (b / 1048576).toFixed(1) + " MB";
+        if (b >= 1024) return Math.round(b / 1024) + " KB";
+        return b + " B";
+      }
+      function repoLevel(st) {
+        if (!st) return "none";
+        if (st.repoKB >= REPO_STRONG_KB || st.fileBytes >= FILE_LIMIT_BYTES * 0.9) return "danger";
+        if (st.repoKB >= REPO_IDEAL_KB || st.fileBytes >= FILE_WARN_BYTES) return "warn";
+        if (st.repoKB >= REPO_NEAR_KB) return "near";
+        return "ok";
+      }
+      function repoNeedsAttention(st) { var lv = repoLevel(st); return Boolean(st) && (lv === "warn" || lv === "danger" || st.isPrivate === false); }
+      function lastPageFromLink(link) {
+        var parts = String(link || "").split(",");
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].indexOf('rel="last"') !== -1) { var m = parts[i].match(/[?&]page=(\d+)/); if (m) return Number(m[1]); }
+        }
+        return null;
+      }
+      async function countSyncCommits() {
+        var base = ghRepoBase() + "/commits?per_page=1&path=" + encodeURIComponent(ghCfg.path) + "&sha=" + encodeURIComponent(ghCfg.branch || "main");
+        var r = await ghFetch(base, { headers: ghHeaders(), cache: "no-store" }, 30000);
+        if (!r.ok) return null;
+        var last = lastPageFromLink(r.headers.get("link"));
+        if (last) return last;
+        var arr = await r.json();
+        return Array.isArray(arr) ? arr.length : null;
+      }
+      async function checkRepoUsage(auto) {
+        if (!isGhConfigured() || repoChecking) return;
+        if (!navigator.onLine) { if (!auto) showToast("目前離線，連線後再檢查"); return; }
+        repoChecking = true; repoCheckError = ""; renderRepoUsage();
+        try {
+          var r = await ghFetch(ghRepoBase(), { headers: ghHeaders(), cache: "no-store" }, 30000);
+          if (!r.ok) throw await ghError(r, "讀取儲存庫資訊");
+          var info = await r.json();
+          var meta = await ghGetMeta();
+          var commits = null;
+          try { commits = await countSyncCommits(); } catch (e) {}
+          var prevAlert = (repoStats && repoStats.key === repoStatsKey()) ? (repoStats.lastAlertAt || 0) : 0;
+          repoStats = { key: repoStatsKey(), checkedAt: Date.now(), repoKB: num(info.size, 0), isPrivate: info.private !== false,
+            fileExists: Boolean(meta.exists), fileBytes: meta.exists ? num(meta.size, 0) : 0, commits: commits, lastAlertAt: prevAlert };
+          if (repoNeedsAttention(repoStats) && (!auto || Date.now() - prevAlert > REPO_CHECK_INTERVAL_MS)) {
+            repoStats.lastAlertAt = Date.now();
+            var lvTxt = repoStats.isPrivate === false ? "儲存庫目前是公開的" : "儲存庫用量已超過 GitHub 建議上限";
+            setTimeout(function () { showToast("⚠️ " + lvTxt + "，請到「設定」查看處理方式"); }, auto ? 3000 : 0);
+          } else if (!auto) showToast("✓ 已更新儲存庫用量");
+          saveRepoStats();
+        } catch (err) {
+          repoCheckError = err && err.message ? err.message : "檢查失敗";
+          if (!auto) showToast("⚠️ 無法檢查儲存庫用量：" + repoCheckError);
+        } finally { repoChecking = false; renderRepoUsage(); }
+      }
+      function maybeAutoCheckRepoUsage() {
+        if (!isGhConfigured()) return;
+        if (repoStats && repoStats.key !== repoStatsKey()) repoStats = null;
+        if (!repoStats || Date.now() - (repoStats.checkedAt || 0) > REPO_CHECK_INTERVAL_MS) checkRepoUsage(true);
+      }
+      function repoFixStepsHtml() {
+        return '<div style="margin-top:6px;"><strong>建議處理方式：搬到新的私人儲存庫</strong>（App 只用最新一份同步檔，舊版本可以放心捨棄）</div><ol>' +
+          '<li>每台裝置都先按「🔄 立即同步」，並在其中一台「⬇️ 匯出 JSON 備份」。</li>' +
+          '<li>到 GitHub 建立新的 <strong>Private</strong> 儲存庫（例如 ' + escHtml(ghCfg.repo || "daily-progress-data") + '-2）。</li>' +
+          '<li>如果權杖只允許特定儲存庫，請把新儲存庫加進權杖設定。</li>' +
+          '<li>在上方把「私人儲存庫」改成新名稱，按「💾 儲存並同步」。</li>' +
+          '<li>用「📋 複製配對碼」更新其他裝置，確認都顯示同步完成。</li>' +
+          '<li>確認沒問題後，到舊儲存庫的 Settings 最下方刪除它。</li></ol>';
+      }
+      function renderRepoUsage() {
+        var dot = $id("nav-settings-dot");
+        if (!$id("repo-usage-body")) return;
+        if (!isGhConfigured()) { setHtml("repo-usage-body", "設定 GitHub 同步後即可檢查儲存庫大小。"); if (dot) dot.classList.remove("show"); return; }
+        if (repoStats && repoStats.key !== repoStatsKey()) repoStats = null;
+        var st = repoStats, lv = repoLevel(st), html = "";
+        if (repoChecking) html += '<div>↻ 正在向 GitHub 查詢...</div>';
+        if (repoCheckError) html += '<div style="color:var(--red);font-weight:700;">⚠️ ' + escHtml(repoCheckError) + '</div>';
+        if (st) {
+          var pct = Math.min(100, st.repoKB / REPO_IDEAL_KB * 100);
+          var fill = lv === "danger" ? "red" : ((lv === "warn" || lv === "near") ? "amber" : "");
+          html += '<div class="repo-usage-grid">' +
+            '<div>儲存庫大小<strong>' + fmtBytes(st.repoKB * 1024) + '</strong></div>' +
+            '<div>同步檔案<strong>' + (st.fileExists ? fmtBytes(st.fileBytes) : "尚未建立") + '</strong></div>' +
+            '<div>雲端版本數<strong>' + (st.commits == null ? "—" : st.commits.toLocaleString("zh-TW") + " 個") + '</strong></div>' +
+            '<div>上次檢查<strong>' + new Date(st.checkedAt).toLocaleString("zh-TW", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + '</strong></div></div>' +
+            '<div class="prog-track"><div class="prog-fill ' + fill + '" style="width:' + Math.max(1, pct).toFixed(1) + '%;"></div></div>' +
+            '<div class="meta" style="margin-top:3px;">長條是相對於 GitHub 建議上限 1 GB。大小由 GitHub 定期計算，剛同步完可能還沒更新。</div>';
+          if (st.isPrivate === false) html += '<div class="repo-alert danger">🚨 <strong>這個儲存庫是公開的！</strong>同步檔雖有加密，仍請到 GitHub 儲存庫的 Settings →「Change repository visibility」改為 Private。</div>';
+          if (lv === "danger") html += '<div class="repo-alert danger">🚨 <strong>用量已超過 GitHub 強烈建議上限</strong>，請儘快處理。' + repoFixStepsHtml() + '</div>';
+          else if (lv === "warn") html += '<div class="repo-alert warn">⚠️ <strong>用量已超過 GitHub 建議上限</strong>，同步仍可運作，建議找時間處理。' + repoFixStepsHtml() + '</div>';
+          else if (lv === "near") html += '<div class="repo-alert info">ℹ️ 已接近 GitHub 建議的 1 GB，目前不用急著處理。</div>';
+          else if (st.isPrivate !== false) html += '<div class="repo-alert ok">✓ 用量正常，遠低於 GitHub 建議的 1 GB 上限。</div>';
+        } else if (!repoChecking && !repoCheckError) html += "尚未檢查。同步成功後每天會自動檢查一次，也可以按「🔄 重新檢查」。";
+        setHtml("repo-usage-body", html);
+        if (dot) dot.classList.toggle("show", repoNeedsAttention(st));
+      }
+
+      // ==================== 匯出與匯入 ====================
+      async function downloadFile(filename, text, mime) {
+        var blob = new Blob([text], { type: mime });
+        try {
+          var file = new File([blob], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            await navigator.share({ files: [file], title: filename });
+            return;
+          }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      }
+      function exportJson() {
+        var payload = { app: APP_ID, version: APP_VER, exportedAt: new Date().toISOString(), data: state };
+        downloadFile("daily-progress-backup-" + logicalToday() + ".json", JSON.stringify(payload, null, 2), "application/json");
+      }
+      function csvCell(v) { var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+      function exportCsv() {
+        var projs = state.projects.filter(function (p) { return !p.deletedAt; }).sort(byOrder);
+        var habits = state.habits.filter(function (h) { return !h.deletedAt; }).sort(byOrder);
+        var head = ["日期", "起床", "就寢", "清醒分鐘", "計畫總分鐘", "投入比例%", "推進計畫數", "習慣完成", "習慣排定"]
+          .concat(projs.map(function (p) { return "計畫:" + p.name + "(分)"; }))
+          .concat(habits.map(function (h) { return "習慣:" + h.name; }))
+          .concat(["備註"]);
+        var rows = [head.map(csvCell).join(",")];
+        Object.keys(state.days).sort().forEach(function (date) {
+          var d = state.days[date], st = dayStats(date, false);
+          var row = [date, d.wake.t, d.sleep.t, st.awake == null || st.awakeLive ? "" : st.awake, Math.round(st.projMin),
+            st.ratio == null || st.awakeLive ? "" : (st.ratio * 100).toFixed(1), st.advanced, st.habitsDone, st.habitsTotal]
+            .concat(projs.map(function (p) { var e = d.p[p.id]; return e ? e.min : ""; }))
+            .concat(habits.map(function (h) {
+              if (h.days.indexOf(weekdayOf(date)) === -1) return "";
+              return d.h[h.id] && d.h[h.id].done ? 1 : 0;
+            }))
+            .concat([d.note.v]);
+          rows.push(row.map(csvCell).join(","));
+        });
+        downloadFile("daily-progress-" + logicalToday() + ".csv", "\ufeff" + rows.join("\n"), "text/csv");
+      }
+
+      // ==================== 事件 ====================
+      function bindEvents() {
+        document.addEventListener("click", async function (e) {
+          var bd = e.target.classList && e.target.classList.contains("modal-backdrop") ? e.target : null;
+          if (bd && bd.id !== "modal-confirm") { closeModal(bd.id); return; }
+          var tipEl = e.target.closest && e.target.closest("[data-tip]");
+          if (tipEl) { showTip(tipEl.getAttribute("data-tip"), e.clientX, e.clientY); return; }
+          hideTip();
+          var el = e.target.closest("[data-action]");
+          if (!el || el.disabled) return;
+          var a = el.getAttribute("data-action"), id = el.getAttribute("data-id"), kind = el.getAttribute("data-kind");
+          if (["switch-view", "goto-sync", "dismiss-error", "close-modal", "toggle-pw", "reload-app"].indexOf(a) === -1 && notReady()) return;
+          switch (a) {
+            case "switch-view": switchView(el.getAttribute("data-view")); break;
+            case "goto-sync": switchView("settings"); setTimeout(function () { $id("sync-card").scrollIntoView({ block: "start" }); }, 50); break;
+            case "dismiss-error": $id("error-banner").style.display = "none"; break;
+            case "date-prev": setActiveDate(shiftDate(activeDate, -1)); break;
+            case "date-next": setActiveDate(shiftDate(activeDate, 1)); break;
+            case "date-today": setActiveDate(logicalToday()); break;
+            case "goto-date": setActiveDate(el.getAttribute("data-date")); break;
+            case "open-calendar": openCalendar(); break;
+            case "cal-month": {
+              var tg = el.getAttribute("data-target"), dir = Number(el.getAttribute("data-dir"));
+              var base = (tg === "pick" ? pickCalMonth : statsCalMonth) + "-01";
+              var dm = parseDate(base); dm.setMonth(dm.getMonth() + dir);
+              var ym = dm.getFullYear() + "-" + pad2(dm.getMonth() + 1);
+              if (ym > logicalToday().slice(0, 7)) break;
+              if (tg === "pick") { pickCalMonth = ym; setHtml("pick-calendar", calendarHtml(ym, "pick")); }
+              else { statsCalMonth = ym; renderStats(); }
+              break;
+            }
+            case "cal-pick": {
+              var pd = el.getAttribute("data-date");
+              if (el.getAttribute("data-target") === "pick") closeModal("modal-calendar");
+              else switchView("today");
+              setActiveDate(pd);
+              break;
+            }
+            case "stats-range": statsRange = Number(el.getAttribute("data-n")) || 30; renderStats(); break;
+            case "set-now": {
+              var f = el.getAttribute("data-field");
+              setTime(f, nowHM());
+              await commit(f === "wake" ? "☀️ 早安！已記錄起床 " + nowHM() : "🌙 晚安！已記錄就寢 " + nowHM());
+              break;
+            }
+            case "clear-time": {
+              var f2 = el.getAttribute("data-field");
+              setTime(f2, "");
+              await commit("已清除" + (f2 === "wake" ? "起床" : "就寢") + "時間");
+              break;
+            }
+            case "start-timer": await startTimer(id); break;
+            case "stop-timer": await stopTimer(); break;
+            case "open-entry": openEntry(activeDate, id); break;
+            case "entry-add": {
+              var add = Number(el.getAttribute("data-add"));
+              var inp = $id("entry-min");
+              var v = add === 0 ? 0 : clamp((parseInt(inp.value, 10) || 0) + add, 0, 1440);
+              inp.value = v ? String(v) : "";
+              if (v > 0) $id("entry-adv").checked = true;
+              break;
+            }
+            case "toggle-adv": {
+              var dd = dayOf(activeDate), ent = dd.p[id] || { adv: false, min: 0, note: "", u: 0 };
+              if (ent.min > 0 && ent.adv) { openEntry(activeDate, id); showToast("已有投入時間，要取消請先把時間歸零"); break; }
+              dd.p[id] = { adv: !ent.adv, min: ent.min, note: ent.note, u: stamp() };
+              await commit();
+              break;
+            }
+            case "toggle-habit": {
+              var hd = dayOf(activeDate), cur = hd.h[id];
+              hd.h[id] = { done: !(cur && cur.done), u: stamp() };
+              await commit();
+              break;
+            }
+            case "open-item": openItem(kind, id); break;
+            case "pick-color": {
+              $id("item-color").value = el.getAttribute("data-color");
+              $id("item-palette").querySelectorAll(".swatch").forEach(function (s) { s.classList.toggle("on", s === el); });
+              break;
+            }
+            case "move-item": await moveItem(kind, id, Number(el.getAttribute("data-dir"))); break;
+            case "archive-item": await archiveItem(kind, id, false); break;
+            case "restore-item": await archiveItem(kind, id, true); break;
+            case "delete-item": await deleteItem(kind, id); break;
+            case "close-modal": closeModal(el.getAttribute("data-modal")); break;
+            case "confirm-ok": { var r = confirmResolver; confirmResolver = null; closeModal("modal-confirm"); if (r) r(true); break; }
+            case "confirm-cancel": closeModal("modal-confirm"); break;
+            case "toggle-pw": { var t = $id(el.getAttribute("data-target")); if (t) t.type = t.type === "password" ? "text" : "password"; break; }
+            case "sync-now": syncWithGitHub(false, false); break;
+            case "force-push": {
+              if (!isGhConfigured()) { showToast("請先完成同步設定"); break; }
+              var ok = await askConfirm("以本機覆蓋雲端？", "雲端的同步檔會改成<strong>這台裝置目前的資料</strong>，並用現在的加密密碼重新加密。<br>其他裝置上還沒同步上來的紀錄會遺失。通常只在更換加密密碼時使用。", "覆蓋雲端", true);
+              if (ok) syncWithGitHub(true, false);
+              break;
+            }
+            case "open-copy-pairing":
+              if (!isGhConfigured()) { showToast("請先在這台裝置完成同步設定"); break; }
+              $id("pairing-output").style.display = "none";
+              openModal("modal-copy-pairing"); break;
+            case "exec-copy-pairing": {
+              var code = encodePairingCode(el.getAttribute("data-inc") === "1");
+              var copied = await copyText(code);
+              var out = $id("pairing-output"); out.value = code; out.style.display = "block";
+              if (copied) showToast("✓ 已複製配對碼，請貼到另一台裝置的「貼上配對碼」");
+              else { out.focus(); out.select(); showToast("無法自動複製，請手動全選下方文字複製"); }
+              break;
+            }
+            case "open-paste-pairing": $id("pairing-input").value = ""; openModal("modal-pairing"); break;
+            case "apply-pairing": {
+              try {
+                var o = decodePairingCode($id("pairing-input").value);
+                ghCfg.owner = o.o; ghCfg.repo = o.r; ghCfg.branch = o.b || "main"; ghCfg.path = o.p || DEFAULT_SYNC_PATH; ghCfg.token = o.t;
+                if (o.k) ghCfg.password = o.k;
+                saveGhCfg(); syncGhFormFromCfg(); loadRepoStats();
+                closeModal("modal-pairing");
+                if (!ghCfg.password) { showToast("已套用，請輸入加密密碼後按「儲存並同步」"); switchView("settings"); $id("gh-pass").focus(); }
+                else { showToast("✓ 已套用配對設定，開始同步"); syncWithGitHub(false, false); }
+              } catch (err) { showToast("⚠️ " + (err.message || "配對碼無效")); }
+              break;
+            }
+            case "check-repo-usage": checkRepoUsage(false); break;
+            case "export-json": exportJson(); break;
+            case "export-csv": exportCsv(); break;
+            case "trigger-import": $id("json-file-input").value = ""; $id("json-file-input").click(); break;
+            case "exec-import": {
+              if (!pendingImport) break;
+              var mode = el.getAttribute("data-mode");
+              if (mode === "overwrite") {
+                var ok2 = await askConfirm("完整取代？", "這台裝置的資料會被備份檔取代。若已設定同步，雲端上較新的紀錄仍會在下次同步時合併回來。", "取代", true);
+                if (!ok2) break;
+                if (isTimerRunning()) stopTimerInternal();
+                state = normalizeDataset(pendingImport);
+              } else state = mergeDatasets(state, pendingImport);
+              pendingImport = null;
+              closeModal("modal-import-mode");
+              await commit("✓ 已匯入備份");
+              break;
+            }
+            case "clear-local": {
+              var ok3 = await askConfirm("清除這台裝置的資料？", "只會清除<strong>這台裝置</strong>上的紀錄與同步設定，雲端與其他裝置不受影響。<br>之後可以用配對碼重新連上雲端，資料會再同步回來。", "清除", true);
+              if (!ok3) break;
+              state = emptyDataset();
+              await saveState();
+              ghCfg = { owner: "", repo: "", branch: "main", path: DEFAULT_SYNC_PATH, token: "", password: "", autoSync: true, lastSyncAt: 0, pendingChanges: false };
+              saveGhCfg(); syncGhFormFromCfg(); syncStatus = "idle"; repoStats = null;
+              activeDate = logicalToday();
+              renderAll(); showToast("已清除這台裝置的資料");
+              break;
+            }
+            case "reload-app": location.reload(); break;
+          }
+        });
+
+        document.addEventListener("change", async function (e) {
+          var t = e.target;
+          if (notReady()) return;
+          if (t.id === "date-input") { if (isValidDate(t.value)) setActiveDate(t.value); return; }
+          if (t.matches && t.matches("[data-time-field]")) {
+            var f = t.getAttribute("data-time-field");
+            var v = t.value ? t.value.slice(0, 5) : "";
+            if (v && !isValidHM(v)) return;
+            if (v === peekDay(activeDate)[f].t) return;
+            setTime(f, v);
+            await commit(v ? (f === "wake" ? "☀️ 起床 " : "🌙 就寢 ") + v : null);
+            return;
+          }
+          if (t.id === "day-note") {
+            var d = dayOf(activeDate), nv = t.value.slice(0, 1000);
+            if (nv === d.note.v) return;
+            d.note = { v: nv, u: stamp() };
+            await saveState(); markDirty(); showToast("✓ 已儲存備註");
+            return;
+          }
+          if (t.id === "json-file-input" && t.files && t.files[0]) {
+            try {
+              var text = await t.files[0].text();
+              var raw = JSON.parse(text);
+              if (raw && raw.ciphertext) throw new Error("這是加密的雲端同步檔，請匯入「匯出 JSON 備份」產生的檔案");
+              if (raw && raw.app && raw.app !== APP_ID) throw new Error("這不是日日推進的備份檔");
+              var ds = normalizeDataset(raw);
+              if (!ds.projects.length && !ds.habits.length && !Object.keys(ds.days).length) throw new Error("備份檔裡沒有可匯入的資料");
+              pendingImport = ds;
+              setHtml("import-preview-text", "備份檔內容：計畫 <strong>" + ds.projects.filter(function (p) { return !p.deletedAt; }).length + "</strong> 個、習慣 <strong>" +
+                ds.habits.filter(function (h) { return !h.deletedAt; }).length + "</strong> 個、紀錄 <strong>" + Object.keys(ds.days).length + "</strong> 天。" +
+                (raw.exportedAt ? "<br>匯出時間：" + escHtml(new Date(raw.exportedAt).toLocaleString("zh-TW", { hour12: false })) : ""));
+              openModal("modal-import-mode");
+            } catch (err) { showToast("⚠️ 無法讀取備份：" + (err.message || err)); }
+          }
+        });
+
+        document.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var f = e.target;
+          if (notReady()) return;
+          if (f.id === "entry-form") {
+            if (!entryCtx) return;
+            var mins = clamp(parseInt($id("entry-min").value, 10) || 0, 0, 1440);
+            var adv = $id("entry-adv").checked || mins > 0;
+            var note = $id("entry-note").value.trim().slice(0, 200);
+            dayOf(entryCtx.date).p[entryCtx.pid] = { adv: adv, min: mins, note: note, u: stamp() };
+            closeModal("modal-entry");
+            await commit("✓ 已儲存");
+            return;
+          }
+          if (f.id === "item-form") { await saveItem(); return; }
+          if (f.id === "general-form") {
+            state.settings = {
+              boundaryHour: clamp(parseInt($id("set-boundary").value, 10) || 0, 0, 6),
+              ratioGoal: clamp(num(parseFloat($id("set-goal").value), 0), 0, 100),
+              u: stamp()
+            };
+            if (activeDate > logicalToday()) activeDate = logicalToday();
+            document.activeElement && document.activeElement.blur && document.activeElement.blur();
+            await commit("✓ 已儲存一般設定");
+            return;
+          }
+          if (f.id === "gh-sync-form") {
+            var prevKey = repoStatsKey();
+            ghCfg.owner = $id("gh-owner").value.trim();
+            ghCfg.repo = $id("gh-repo").value.trim();
+            ghCfg.branch = $id("gh-branch").value.trim() || "main";
+            ghCfg.path = $id("gh-path").value.trim().replace(/^\/+/, "") || DEFAULT_SYNC_PATH;
+            ghCfg.token = $id("gh-token").value.trim();
+            ghCfg.password = $id("gh-pass").value;
+            ghCfg.autoSync = Boolean($id("gh-auto-sync").checked);
+            if (repoStatsKey() !== prevKey) repoStats = null;
+            saveGhCfg(); updateSyncUI();
+            syncWithGitHub(false, false);
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(function (m) { closeModal(m.id); });
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState !== "visible") return;
+          slowTick();
+          if (isGhConfigured() && ghCfg.autoSync !== false && navigator.onLine && Date.now() - lastPullAttemptAt > 30000) syncWithGitHub(false, true);
+        });
+        window.addEventListener("online", function () {
+          updateSyncUI();
+          if (isGhConfigured() && ghCfg.autoSync !== false) {
+            clearTimeout(retryTimer); retryDelayMs = 0; nextRetryAt = Date.now() + 2000;
+            retryTimer = setTimeout(function () { syncWithGitHub(false, true); }, 2000);
+          }
+        });
+        window.addEventListener("offline", function () {
+          clearTimeout(retryTimer); clearTimeout(pushDebounceTimer);
+          if (syncStatus !== "syncing") syncStatus = "offline";
+          updateSyncUI();
+        });
+        document.addEventListener("pointerover", function (e) {
+          if (e.pointerType !== "mouse") return;
+          var t = e.target.closest && e.target.closest("[data-tip]");
+          if (t) showTip(t.getAttribute("data-tip"), e.clientX, e.clientY); else hideTip();
+        });
+        $id("app-scroll").addEventListener("scroll", hideTip, { passive: true });
+        var resizeTimer = null;
+        window.addEventListener("resize", function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () { if (currentView === "stats") renderStats(); }, 200);
+        });
+        setInterval(tick, 1000);
+        setInterval(slowTick, 30000);
+        setInterval(function () {
+          if (syncStatus === "netwait") updateSyncUI();
+          // App 開著時每 5 分鐘拉取一次，讓另一台裝置的變更（例如開始計時）也能看到
+          if (document.visibilityState === "visible" && isGhConfigured() && ghCfg.autoSync !== false && navigator.onLine &&
+              syncStatus !== "syncing" && Date.now() - lastPullAttemptAt > 5 * 60000) syncWithGitHub(false, true);
+        }, 5000);
+      }
+
+      // ==================== 離線啟動（Service Worker） ====================
+      function setupOfflineShell() {
+        var show = function (txt, ok) {
+          var el = $id("offline-shell-text"); if (!el) return;
+          el.textContent = "離線啟動：" + txt; el.style.color = ok ? "var(--primary)" : "var(--muted)";
+        };
+        if (!("serviceWorker" in navigator)) { show("此瀏覽器不支援（仍可記錄）", false); return; }
+        if (location.protocol === "file:" || !window.isSecureContext) { show("未啟用（需以 HTTPS 網址開啟）", false); return; }
+        navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+          var worker = reg.active || navigator.serviceWorker.controller;
+          if (!worker) { show("已安裝，下次開啟生效", true); return; }
+          var ch = new MessageChannel();
+          ch.port1.onmessage = function (ev) {
+            if (ev.data && ev.data.ok) show("已就緒 ✓（沒有網路也能開啟）", true);
+            else show("快取失敗：" + ((ev.data && ev.data.error) || "未知原因") + "（連網時會再試）", false);
+          };
+          show("快取中...", false);
+          worker.postMessage({ type: "CACHE_PAGE", url: location.href.split("#")[0] }, [ch.port2]);
+        }).catch(function () { show("未啟用（找不到 sw.js：請把 sw.js 和 index.html 放在同一個資料夾）", false); });
+      }
+
+      // ==================== 啟動 ====================
+      document.addEventListener("DOMContentLoaded", async function () {
+        setText("ver-pill", "v" + APP_VER); setText("ver-foot", "v" + APP_VER);
+        if (window.__APP_ICON_180__) { $id("brand-icon").src = window.__APP_ICON_180__; $id("settings-icon-preview").src = window.__APP_ICON_180__; }
+        loadGhCfg(); syncGhFormFromCfg(); loadRepoStats();
+        bindEvents();
+        await loadState();
+        activeDate = logicalToday(); lastLogicalToday = activeDate;
+        appReady = true;
+        renderAll();
+        if (isGhConfigured() && ghCfg.autoSync !== false && navigator.onLine) syncWithGitHub(false, true);
+        setupOfflineShell();
+      });
+
+      // 測試用：只提供純函式，不暴露同步設定
+      window.__DP_TEST__ = {
+        normalizeDataset: normalizeDataset, mergeDatasets: mergeDatasets, canonicalJson: canonicalJson,
+        encryptPayload: encryptPayload, decryptPayload: decryptPayload, dayStats: dayStats,
+        getState: function () { return state; }, setState: function (s) { state = normalizeDataset(s); renderAll(); }
+      };
+    })();
+  </script>
+</body>
+</html>
