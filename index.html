@@ -204,6 +204,8 @@
       width: 100%; height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 11px;
       font-size: max(calc(16px * var(--fs)), var(--fs-min)); font-family: inherit; color: var(--text); background: #fff; outline: none;
     }
+    input.time-field { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 11px; font-size: max(calc(16px * var(--fs)), var(--fs-min)); font-family: inherit; color: var(--text); background: #fff; }
+    input.time-field::-webkit-date-and-time-value { text-align: left; }
     textarea { height: auto; padding: 9px 11px; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: max(calc(13px * var(--fs)), var(--fs-min)); font-weight: 600; color: var(--text-soft); }
@@ -230,13 +232,14 @@
     /* 作息 */
     .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .routine-tile { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
-    .routine-tile .rt-label { font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); font-weight: 800; color: var(--text-soft); }
+    .routine-tile .rt-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); font-weight: 800; color: var(--text-soft); }
     .time-wrap { position: relative; height: 46px; border-radius: 10px; background: #fff; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .time-wrap .time-big { white-space: nowrap; font-size: calc(24px * var(--fs-big)); font-weight: 900; letter-spacing: 0.5px; pointer-events: none; }
     .time-wrap .time-big.empty { color: #94a3b8; font-size: max(calc(18px * var(--fs)), var(--fs-min)); font-weight: 700; }
     .time-wrap input[type="time"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; font-size: max(calc(16px * var(--fs)), var(--fs-min)); cursor: pointer; }
-    .rt-actions { display: flex; gap: 6px; }
-    .rt-actions .btn { flex: 1; }
+    .time-wrap .time-big.auto { color: var(--muted); }
+    .rt-actions { display: flex; flex-direction: column; gap: 6px; }
+    .rt-actions .btn { width: 100%; }
 
     /* 計時中 */
     .timer-card { background: linear-gradient(135deg, #312e81, #4f46e5); color: #fff; border: none; }
@@ -269,15 +272,36 @@
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
     .h-chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 7px 11px; font-size: max(calc(13px * var(--fs)), var(--fs-min)); font-weight: 700; cursor: pointer; font-family: inherit; color: var(--text); }
     .h-chip.done { background: var(--green-bg); border-color: #86efac; color: #166534; }
-    .habit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .habit-tile { position: relative; border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 12px 10px; min-height: 86px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-family: inherit; color: var(--text); transition: transform 0.1s ease; }
-    .habit-tile:active { transform: scale(0.97); }
-    .habit-tile .ht-emoji { font-size: calc(22px * var(--fs-big)); line-height: 1.1; }
-    .habit-tile .ht-name { font-size: max(calc(14px * var(--fs)), var(--fs-min)); font-weight: 800; margin-top: 4px; word-break: break-word; }
-    .habit-tile .ht-check { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: max(calc(14px * var(--fs)), var(--fs-min)); font-weight: 900; color: #fff; }
-    .habit-tile .ht-streak { font-size: max(calc(11.5px * var(--fs)), var(--fs-min)); color: var(--muted); font-weight: 700; margin-top: 4px; }
-    .habit-tile.done { border-color: #4ade80; background: #f0fdf4; }
-    .habit-tile.done .ht-check { background: var(--green); border-color: var(--green); }
+
+    /* v1.4：快速記時間 */
+    .plan-row { border-bottom: 1px solid var(--border); padding: 6px 0 10px; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 17px; }
+    .quick-row .btn { min-height: 40px; padding: 6px 14px; }
+    /* v1.4：未完成／已完成分組 */
+    .hab-group { display: flex; align-items: center; gap: 8px; font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); font-weight: 800; color: var(--text-soft); margin: 0 0 8px; }
+    .hab-group.rest { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); }
+    /* v1.4：習慣頁近 14 天格子圖 */
+    .hb-row { padding: 6px 0 12px; border-bottom: 1px solid var(--border); }
+    .hb-row:last-of-type { border-bottom: none; }
+    .hb-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 0; border: none; background: none; text-align: left; font-family: inherit; color: var(--text); cursor: pointer; }
+    .hb-head:active { opacity: 0.7; }
+    .hb-check { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; color: #fff; }
+    .hb-row.done .hb-check { background: #16a34a; border-color: #16a34a; }
+    .hb-row.skip .hb-check { border-style: dashed; }
+    .hb-row.skip-mode .hb-check { border-color: var(--primary); border-style: dashed; }
+    .hb-row.skip-mode.done .hb-head { opacity: 0.55; }
+    .hb-main { flex: 1; min-width: 0; }
+    .hb-name { display: block; font-size: max(calc(15px * var(--fs)), var(--fs-min)); font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .hb-sub { display: block; font-size: max(calc(12px * var(--fs)), var(--fs-min)); font-weight: 700; color: var(--muted); }
+    .hb-days, .hab-strip.d14 { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+    .hb-days { margin: 4px 0 2px; text-align: center; font-size: var(--fs-min); font-weight: 700; color: var(--muted); line-height: 1.3; }
+    :root[data-fs="std"] .hb-days { font-size: 12px; }
+    .hb-days .cur { color: var(--primary-dark); font-weight: 900; }
+    .hab-strip.d14 { margin-top: 2px; }
+    .hab-strip.d14 span { height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #fff; cursor: pointer; }
+    .hab-strip.d14 span.done { background: #16a34a; }
+    .hab-strip.d14 span.todo { background: transparent; border: 2px solid var(--primary); }
+    .hab-strip.d14 span.na { background: var(--wk-cell, #eef2f6); opacity: 0.45; }
 
     /* 近 7 天 */
     .week-row { display: grid; grid-template-columns: calc(72px * var(--fs)) 1fr calc(50px * var(--fs)) calc(44px * var(--fs)); gap: 8px; align-items: center; font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); padding: 5px 0; cursor: pointer; }
@@ -345,10 +369,6 @@
     .goal-head .nm .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .goal-head .val { color: var(--text-soft); white-space: nowrap; font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); font-weight: 800; }
     .h-chip.skip { background: #f1f5f9; border-color: #cbd5e1; border-style: dashed; color: var(--muted); }
-    .habit-tile.skip { border-style: dashed; border-color: #cbd5e1; background: #f8fafc; color: var(--muted); }
-    .habit-tile.skip .ht-check { border-color: transparent; font-size: max(calc(16px * var(--fs)), var(--fs-min)); }
-    .habit-tile.skip-mode { border-color: #a5b4fc; }
-    .habit-tile.skip-mode.done { opacity: 0.55; }
     .skip-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--primary-bg); border: 1px solid var(--primary-border); color: var(--primary-dark); border-radius: 10px; padding: 8px 10px; font-size: max(calc(12.5px * var(--fs)), var(--fs-min)); font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
     .hab-strip span.wk { background: var(--wk-cell, #eef2f6); }
     .h-chip .wk-count { font-size: max(calc(11px * var(--fs)), var(--fs-min)); font-weight: 800; opacity: 0.75; }
@@ -472,11 +492,7 @@
     :root[data-theme="dark"] .proj-row, :root[data-theme="dark"] .mg-row, :root[data-theme="dark"] .note-row, :root[data-theme="dark"] .ver-row, :root[data-theme="dark"] table.data th, :root[data-theme="dark"] table.data td {border-bottom-color: #22304a; }
     :root[data-theme="dark"] .proj-row.running {background: #1e1b4b; }
     :root[data-theme="dark"] .adv-chip.on, :root[data-theme="dark"] .h-chip.done {background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
-    :root[data-theme="dark"] .habit-tile {background: #111a2b; border-color: #2c3a52; }
-    :root[data-theme="dark"] .habit-tile .ht-check {border-color: #475569; }
-    :root[data-theme="dark"] .habit-tile.done {background: rgba(34,197,94,0.12); border-color: #16a34a; }
-    :root[data-theme="dark"] .h-chip.skip, :root[data-theme="dark"] .habit-tile.skip {background: #111a2b; border-color: #475569; }
-    :root[data-theme="dark"] .habit-tile.skip-mode {border-color: #6366f1; }
+    :root[data-theme="dark"] .h-chip.skip {background: #111a2b; border-color: #475569; }
     :root[data-theme="dark"] .swatch.on {box-shadow: 0 0 0 2px #172033 inset; }
     :root[data-theme="dark"] .sync-status-banner.ok, :root[data-theme="dark"] .repo-alert.ok, :root[data-theme="dark"] .badge-status.ok {background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
     :root[data-theme="dark"] .sync-status-banner.err, :root[data-theme="dark"] .repo-alert.danger {color: #fca5a5; }
@@ -527,11 +543,7 @@
     :root:not([data-theme="light"]) .proj-row, :root:not([data-theme="light"]) .mg-row, :root:not([data-theme="light"]) .note-row, :root:not([data-theme="light"]) .ver-row, :root:not([data-theme="light"]) table.data th, :root:not([data-theme="light"]) table.data td {border-bottom-color: #22304a; }
     :root:not([data-theme="light"]) .proj-row.running {background: #1e1b4b; }
     :root:not([data-theme="light"]) .adv-chip.on, :root:not([data-theme="light"]) .h-chip.done {background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
-    :root:not([data-theme="light"]) .habit-tile {background: #111a2b; border-color: #2c3a52; }
-    :root:not([data-theme="light"]) .habit-tile .ht-check {border-color: #475569; }
-    :root:not([data-theme="light"]) .habit-tile.done {background: rgba(34,197,94,0.12); border-color: #16a34a; }
-    :root:not([data-theme="light"]) .h-chip.skip, :root:not([data-theme="light"]) .habit-tile.skip {background: #111a2b; border-color: #475569; }
-    :root:not([data-theme="light"]) .habit-tile.skip-mode {border-color: #6366f1; }
+    :root:not([data-theme="light"]) .h-chip.skip {background: #111a2b; border-color: #475569; }
     :root:not([data-theme="light"]) .swatch.on {box-shadow: 0 0 0 2px #172033 inset; }
     :root:not([data-theme="light"]) .sync-status-banner.ok, :root:not([data-theme="light"]) .repo-alert.ok, :root:not([data-theme="light"]) .badge-status.ok {background: rgba(34,197,94,0.14); color: #86efac; border-color: rgba(34,197,94,0.35); }
     :root:not([data-theme="light"]) .sync-status-banner.err, :root:not([data-theme="light"]) .repo-alert.danger {color: #fca5a5; }
@@ -568,7 +580,7 @@
     </div>
     <div class="header-right">
       <button type="button" id="sync-pill" class="sync-pill" data-action="goto-sync">☁️ 未設定</button>
-      <span class="ver-pill" id="ver-pill">v1.3.3</span>
+      <span class="ver-pill" id="ver-pill">v1.4.0</span>
     </div>
   </header>
   <div id="error-banner"><span id="error-text"></span><button type="button" data-action="dismiss-error">關閉</button></div>
@@ -624,6 +636,17 @@
               </div>
             </div>
             <div class="meta" style="margin:-4px 0 10px;line-height:1.5;">分界時間以前的紀錄算前一天。例如設 04:00，凌晨 1 點按「就寢」或打勾習慣，都會記在前一天。目標設 0 表示不設目標。</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="set-def-wake">☀️ 預設起床時間</label>
+                <input type="time" class="time-field" id="set-def-wake" />
+              </div>
+              <div class="form-group">
+                <label for="set-def-sleep">🌙 預設就寢時間</label>
+                <input type="time" class="time-field" id="set-def-sleep" />
+              </div>
+            </div>
+            <div class="meta" style="margin:-4px 0 10px;line-height:1.5;">今天還沒記錄時，會先用預設時間計算；清空就不使用預設。修改後只影響今天以後，過去的紀錄不變。</div>
             <button type="submit" class="btn btn-primary btn-block">💾 儲存一般設定</button>
           </form>
         </div>
@@ -720,7 +743,7 @@
           </div>
           <button type="button" class="btn btn-soft btn-block" data-action="reload-app">🔄 重新載入更新（保留本機資料）</button>
           <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" />
-          <div style="text-align:center;font-size: max(calc(11px * var(--fs)), var(--fs-min));color:var(--muted);margin-top:12px;">日日精進 <strong id="ver-foot">v1.3.3</strong> • Local-First Offline PWA</div>
+          <div style="text-align:center;font-size: max(calc(11px * var(--fs)), var(--fs-min));color:var(--muted);margin-top:12px;">日日精進 <strong id="ver-foot">v1.4.0</strong> • Local-First Offline PWA</div>
         </div>
       </section>
     </main>
@@ -912,8 +935,9 @@
     (function () {
       "use strict";
       // ==================== 常數 ====================
-      var APP_VER = "1.3.3";
-      var DATA_VER = "1.3.0";   // 資料格式版本：只有格式改變時才更新，避免小修正讓還沒更新的裝置停止同步
+      var APP_VER = "1.4.0";
+      var DEF_WAKE = "08:45", DEF_SLEEP = "23:00";   // v1.3.4：預設起床、就寢時間
+      var DATA_VER = "1.3.4";   // 資料格式版本：只有格式改變時才更新，避免小修正讓還沒更新的裝置停止同步
       var APP_ID = "daily-progress";
       var LS_STATE_KEY = "daily_progress_state_v1";
       var LS_GH_KEY = "daily_progress_gh_v1";
@@ -1028,7 +1052,7 @@
           days: {},
           weeks: {},   // v1.2：週回顧 { "週一日期": { good, next, u } }
           timer: { pid: "", start: 0, date: "", u: 0 },
-          settings: { boundaryHour: 4, ratioGoal: 15, u: 0 }
+          settings: { boundaryHour: 4, ratioGoal: 15, defWake: DEF_WAKE, defSleep: DEF_SLEEP, u: 0 }
         };
       }
       function normalizeProject(p, i) {
@@ -1126,6 +1150,8 @@
         ds.settings = {
           boundaryHour: clamp(Math.round(num(s.boundaryHour, 4)), 0, 6),
           ratioGoal: clamp(num(s.ratioGoal, 15), 0, 100),
+          defWake: s.defWake === undefined ? DEF_WAKE : (isValidHM(s.defWake) ? s.defWake : ""),      // v1.3.4："" ＝不使用預設
+          defSleep: s.defSleep === undefined ? DEF_SLEEP : (isValidHM(s.defSleep) ? s.defSleep : ""),
           u: num(s.u, 0)
         };
         return ds;
@@ -1412,8 +1438,71 @@
         if (isWeekly(h)) return "每週 " + h.perWeek + " 次（哪天都可以）";
         return h.days.length === 7 ? "每天" : (h.days.length ? "週" + h.days.map(function (d) { return WEEKDAY_ZH[d]; }).join("、") : "未排定日子");
       }
+      // v1.4：未完成的習慣排前面。剛打勾時先留在原位 1.5 秒，避免位置跳動而按錯下一個
+      var habitFreeze = null, habitFreezeTimer = null;   // { date, rest: { 習慣 id: 是否在「已完成」區 } }
+      function habitIsSettled(h, date) { return isHabitDone(date, h.id) || isSkipped(date, h.id) || (isWeekly(h) && weekMet(h, weekStart(date))); }
+      function habitGroups(date) {
+        var g = { todo: [], rest: [] }, fz = habitFreeze && habitFreeze.date === date ? habitFreeze.rest : null;
+        habitsForDate(date).forEach(function (h) {
+          var r = fz && fz[h.id] !== undefined ? fz[h.id] : habitIsSettled(h, date);
+          (r ? g.rest : g.todo).push(h);
+        });
+        return g;
+      }
+      function freezeHabits(date) {
+        if (!habitFreeze || habitFreeze.date !== date) {
+          var rest = {}; habitsForDate(date).forEach(function (h) { rest[h.id] = habitIsSettled(h, date); });
+          habitFreeze = { date: date, rest: rest };
+        }
+        clearTimeout(habitFreezeTimer);
+        habitFreezeTimer = setTimeout(function release() {
+          if (isTyping()) { habitFreezeTimer = setTimeout(release, 1500); return; }
+          habitFreeze = null; renderToday(); renderHabits();
+        }, 1500);
+      }
+      function unfreezeHabits() { clearTimeout(habitFreezeTimer); if (!habitFreeze) return; habitFreeze = null; if (appReady) { renderToday(); renderHabits(); } }
+      function restLabel(list, date) {
+        var dn = 0, sk = 0, met = 0;
+        list.forEach(function (h) { if (isHabitDone(date, h.id)) dn++; else if (isSkipped(date, h.id)) sk++; else if (habitIsSettled(h, date)) met++; });
+        return [dn ? "✓ 已完成 " + dn : "", sk ? "💤 休息 " + sk : "", met ? "本週已達標 " + met : ""].filter(Boolean).join("　");
+      }
       function isTimerRunning() { return Boolean(state.timer.pid && state.timer.start); }
       function timerElapsedMs() { return isTimerRunning() ? Math.max(0, Date.now() - state.timer.start) : 0; }
+
+      // ---- v1.3.4：預設作息時間 ----
+      // 自動填入的預設值用很小的 u（< 1e6）記錄：合併時一定輸給任何一台裝置實際記錄或清除的時間
+      function isAutoTime(v) { return Boolean(v && v.t && v.u > 0 && v.u < 1e6); }
+      function defTime(field) { return field === "wake" ? state.settings.defWake : state.settings.defSleep; }
+      // 畫面與計算用的時間：今天還沒記錄（也沒清除過）時先用預設值；過去的日子只看已存下來的內容
+      function effTime(date, field) {
+        var v = peekDay(date)[field];
+        if (v.t) return { t: v.t, auto: isAutoTime(v) };
+        if (v.u < 1e6 && date === logicalToday() && defTime(field)) return { t: defTime(field), auto: true };
+        return { t: "", auto: false };
+      }
+      // 今天到目前為止的清醒終點（分鐘）；還沒到起床時間回傳 null，超過預設就寢時間就停在預設就寢
+      function liveEndMin(wake, sleepT) {
+        var now = new Date(), n = now.getHours() * 60 + now.getMinutes();
+        if (n < boundaryHour() * 60) n += 1440;
+        if (n < wake) return null;
+        var s = hmToMin(sleepT);
+        if (s != null) n = Math.min(n, s <= wake ? s + 1440 : s);
+        return n;
+      }
+      function dayHasActivity(d) {
+        return Boolean(d.note.v || [d.wake, d.sleep].some(function (v) { return v.t && !isAutoTime(v); }) ||
+          Object.keys(d.p).some(function (k) { return entryHasProgress(d.p[k]); }) ||
+          Object.keys(d.h).some(function (k) { return d.h[k].done || d.h[k].skip; }));
+      }
+      // 當天有記錄才把預設時間存下來；整天沒使用的日子保持空白
+      function fillDefaultTimes(date) {
+        var d = state.days[date], changed = false;
+        if (!d || !dayHasActivity(d)) return false;
+        ["wake", "sleep"].forEach(function (f) {
+          if (!d[f].t && d[f].u < 1e6 && defTime(f)) { d[f] = { t: defTime(f), u: d[f].u + 1 }; changed = true; }
+        });
+        return changed;
+      }
 
       function dayStats(date, includeTimer) {
         var d = peekDay(date);
@@ -1432,16 +1521,17 @@
           projMin += running;
           if (!entryHasProgress(d.p[state.timer.pid])) advanced++;
         }
-        var wake = hmToMin(d.wake.t), sleep = hmToMin(d.sleep.t);
+        var ew = effTime(date, "wake"), es = effTime(date, "sleep"), isToday = date === logicalToday();
+        var wake = hmToMin(ew.t), sleep = isToday && es.auto ? null : hmToMin(es.t);
         var awake = null, awakeLive = false;
         if (wake != null) {
           if (sleep != null) {
             var s = sleep <= wake ? sleep + 1440 : sleep;
             awake = s - wake;
-          } else if (date === logicalToday()) {
-            var now = new Date(), n = now.getHours() * 60 + now.getMinutes();
-            if (n < wake) n += 1440;
-            awake = n - wake; awakeLive = true;
+          } else if (isToday) {
+            var n = liveEndMin(wake, es.t);
+            if (n != null) awake = n - wake;
+            awakeLive = true;
           }
         }
         var ratio = awake && awake > 0 ? projMin / awake : null;
@@ -1452,7 +1542,7 @@
           habitsSkipped: skipped,
           projMin: projMin, running: running, advanced: advanced, projTotal: projectsForDate(date).length,
           awake: awake, awakeLive: awakeLive, ratio: ratio,
-          habitsDone: done, habitsTotal: hs.length, wake: d.wake.t, sleep: d.sleep.t
+          habitsDone: done, habitsTotal: hs.length, wake: ew.t, sleep: es.t
         };
       }
       function weekStart(date) { var wd = weekdayOf(date); return shiftDate(date, -((wd + 6) % 7)); } // 週一開始
@@ -1536,6 +1626,7 @@
 
       function switchView(v) {
         if (v !== "habits") habitSkipMode = false;
+        unfreezeHabits();
         currentView = v;
         ["today", "projects", "habits", "stats", "settings"].forEach(function (k) {
           var s = $id("view-" + k); if (s) s.classList.toggle("active", k === v);
@@ -1624,7 +1715,8 @@
         // 投入比例
         var goalBadge = goal ? (pct != null && pct >= goal ? '<span class="badge badge-green">🎯 達標</span>' : '<span class="badge badge-indigo">目標 ' + goal + '%</span>') : "";
         var hint = "";
-        if (!st.wake) hint = isToday ? "記錄起床時間後，才能計算投入比例。" : "這天沒有起床時間，無法計算比例。";
+        if (isToday && st.wake && st.awake == null) hint = "還沒到起床時間 " + st.wake + "，到時會開始計算投入比例。";
+        else if (!st.wake) hint = isToday ? "記錄起床時間後，才能計算投入比例。" : "這天沒有起床時間，無法計算比例。";
         else if (!st.sleep && !isToday) hint = "這天沒有就寢時間，無法計算比例。可以在下方補填。";
         html += '<div class="card hero">' +
           '<div class="hero-top"><div><div class="hero-label">' + (isToday ? "今日" : formatDateShort(date) + " ") + '投入比例</div>' +
@@ -1638,16 +1730,17 @@
 
         // 作息
         var tile = function (field, label, icon) {
-          var t = d[field].t;
-          var btn = isToday && !t ? '<button type="button" class="btn btn-sm btn-primary" data-action="set-now" data-field="' + field + '">' + icon + ' 現在' + (field === "wake" ? "起床" : "就寢") + '</button>' : "";
-          var clr = t ? '<button type="button" class="btn btn-sm" data-action="clear-time" data-field="' + field + '">清除</button>' : "";
-          return '<div class="routine-tile"><div class="rt-label">' + icon + ' ' + label + '</div>' +
-            '<label class="time-wrap"><span class="time-big' + (t ? "" : " empty") + '">' + (t || "選擇時間") + '</span>' +
+          var eff = effTime(date, field), t = eff.t, def = defTime(field), btn = "";
+          if (isToday && (!t || eff.auto)) btn = '<button type="button" class="btn btn-sm ' + (eff.auto ? "btn-soft" : "btn-primary") + '" data-action="set-now" data-field="' + field + '">' + icon + ' 現在' + label + '</button>';
+          else if (t) btn = '<button type="button" class="btn btn-sm" data-action="clear-time" data-field="' + field + '">清除</button>';
+          if (!t && def) btn += '<button type="button" class="btn btn-sm btn-soft" data-action="set-default-time" data-field="' + field + '">用預設 ' + def + '</button>';
+          return '<div class="routine-tile"><div class="rt-label"><span>' + icon + ' ' + label + '</span>' + (eff.auto ? '<span class="badge badge-slate">預設</span>' : "") + '</div>' +
+            '<label class="time-wrap"><span class="time-big' + (t ? (eff.auto ? " auto" : "") : " empty") + '">' + (t || "選擇時間") + '</span>' +
             '<input type="time" data-time-field="' + field + '" value="' + (t || "") + '" aria-label="' + label + '時間" /></label>' +
-            ((btn || clr) ? '<div class="rt-actions">' + btn + clr + '</div>' : "") + '</div>';
+            (btn ? '<div class="rt-actions">' + btn + '</div>' : "") + '</div>';
         };
         html += '<div class="card"><div class="card-title"><span>🛏️ 作息</span>' +
-          (d.sleep.t && d.wake.t && hmToMin(d.sleep.t) <= hmToMin(d.wake.t) ? '<span class="meta">就寢時間算在隔天凌晨</span>' : "") + '</div>' +
+          (st.sleep && st.wake && hmToMin(st.sleep) <= hmToMin(st.wake) ? '<span class="meta">就寢時間算在隔天凌晨</span>' : "") + '</div>' +
           '<div class="routine-grid">' + tile("wake", "起床", "☀️") + tile("sleep", "就寢", "🌙") + '</div></div>';
 
         // 計時中
@@ -1669,10 +1762,14 @@
             var running = isTimerRunning() && state.timer.pid === p.id && state.timer.date === date;
             var val = running ? '<span class="live-time" data-live="timer-short">計時中</span>' :
               (e && e.min > 0 ? fmtDur(e.min) : (e && e.adv ? '<span class="badge badge-green">✓ 有推進</span>' : '<span style="color:var(--c-off);">—</span>'));
-            html += '<div class="sum-row" data-action="open-entry" data-id="' + p.id + '" style="cursor:pointer;"><span class="dot" style="background:' + p.color + ';"></span>' +
-              '<span class="nm">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</span><span class="val">' + val + '</span></div>';
+            var qu = quickUndo && quickUndo.pid === p.id && quickUndo.date === date ? quickUndo : null;
+            html += '<div class="plan-row"><div class="sum-row" data-action="open-entry" data-id="' + p.id + '" style="cursor:pointer;"><span class="dot" style="background:' + p.color + ';"></span>' +
+              '<span class="nm">' + escHtml((p.emoji ? p.emoji + " " : "") + p.name) + '</span><span class="val">' + val + '</span></div>' +
+              (p.archivedAt ? "" : '<div class="quick-row">' + [15, 30].map(function (m) {
+                return '<button type="button" class="btn btn-sm" data-action="quick-min" data-id="' + p.id + '" data-min="' + m + '" aria-label="' + escHtml(p.name) + ' 加 ' + m + ' 分鐘">＋' + m + ' 分</button>';
+              }).join("") + (qu ? '<button type="button" class="btn btn-sm btn-soft" data-action="quick-undo">↩ 復原 ' + qu.mins + ' 分</button>' : "") + '</div>') + '</div>';
           });
-          html += '<button type="button" class="btn btn-soft btn-block btn-sm" style="margin-top:8px;" data-action="switch-view" data-view="projects">前往計時與記錄 →</button></div>';
+          html += '<button type="button" class="btn btn-soft btn-block btn-sm" style="margin-top:12px;" data-action="switch-view" data-view="projects">前往計時與記錄 →</button></div>';
         }
 
         // v1.2：本週目標
@@ -1695,14 +1792,19 @@
         if (hlist.length) {
           var hp = st.habitsTotal ? st.habitsDone / st.habitsTotal * 100 : 0;
           html += '<div class="card"><div class="card-title"><span>✅ 習慣</span><span class="meta">完成 ' + st.habitsDone + ' / ' + st.habitsTotal + (st.habitsSkipped ? " ｜ 休息 " + st.habitsSkipped : "") + '</span></div>' +
-            '<div class="prog-track" style="margin-bottom:10px;"><div class="prog-fill green" style="width:' + hp.toFixed(1) + '%;"></div></div><div class="chip-wrap">';
-          hlist.forEach(function (h) {
-            var done = d.h[h.id] && d.h[h.id].done, sk = isSkipped(date, h.id);
-            html += '<button type="button" class="h-chip' + (done ? " done" : (sk ? " skip" : "")) + '" data-action="toggle-habit" data-id="' + h.id + '">' +
+            '<div class="prog-track" style="margin-bottom:10px;"><div class="prog-fill green" style="width:' + hp.toFixed(1) + '%;"></div></div>';
+          var chip = function (h) {
+            var done = isHabitDone(date, h.id), sk = isSkipped(date, h.id);
+            return '<button type="button" class="h-chip' + (done ? " done" : (sk ? " skip" : "")) + '" data-action="toggle-habit" data-id="' + h.id + '">' +
               (done ? "✓ " : (sk ? "💤 " : "")) + escHtml((h.emoji ? h.emoji + " " : "") + h.name) +
               (isWeekly(h) ? ' <small class="wk-count">' + weekDoneCount(h, date) + '/' + h.perWeek + '</small>' : "") + '</button>';
-          });
-          html += '</div>' + offHtml + '</div>';
+          };
+          var hg = habitGroups(date);
+          html += hg.todo.length
+            ? '<div class="hab-group">還沒做 ' + hg.todo.filter(function (h) { return !habitIsSettled(h, date); }).length + '</div><div class="chip-wrap">' + hg.todo.map(chip).join("") + '</div>'
+            : '<div class="hab-group">🎉 沒有待做的習慣了</div>';
+          if (hg.rest.length) html += '<div class="hab-group rest">' + restLabel(hg.rest, date) + '</div><div class="chip-wrap">' + hg.rest.map(chip).join("") + '</div>';
+          html += offHtml + '</div>';
         }
 
         // 提醒：太久沒推進的計畫
@@ -1781,6 +1883,31 @@
         root.innerHTML = html;
       }
 
+      // v1.4：近 14 天格子圖的單一格狀態
+      function habitCell(h, date) {
+        var today = logicalToday(), sched = isWeekly(h) || h.days.indexOf(weekdayOf(date)) !== -1;
+        if (isHabitDone(date, h.id)) return { cls: "done", text: "✓ 做到了" };
+        if (sched && isSkipped(date, h.id)) return { cls: "skip", text: "💤 休息日（不計入）" };
+        var st0 = habitStartDate(h);
+        if (st0 && date < st0) return { cls: "na", text: "還沒建立這個習慣" };
+        if (isWeekly(h)) return { cls: "wk", text: "這天沒做（每週 " + h.perWeek + " 次，不用天天做）" };
+        if (!sched) return { cls: "off", text: "這天不用做" };
+        return date === today ? { cls: "todo", text: "今天還沒做" } : { cls: "", text: "沒做到" };
+      }
+      // 近 14 天做到幾天；今天還沒做的先不算沒做到
+      function habitTally(h, date) {
+        var done = 0, tot = 0;
+        for (var i = 0; i < 14; i++) {
+          var c = habitCell(h, shiftDate(date, -i)).cls;
+          if (c === "done") { done++; tot++; } else if (c === "") tot++;
+        }
+        return { done: done, tot: tot };
+      }
+      function habitRate14(list, date) {   // 每週 N 次的習慣沒有「沒做到的日子」，不列入
+        var done = 0, tot = 0;
+        list.forEach(function (h) { if (isWeekly(h)) return; var t = habitTally(h, date); done += t.done; tot += t.tot; });
+        return tot ? done / tot * 100 : null;
+      }
       function renderHabits() {
         var root = $id("habits-root"); if (!root) return;
         var date = activeDate, list = habitsForDate(date), d = peekDay(date);
@@ -1800,19 +1927,36 @@
         if (!list.length) html += '<div class="empty">今天（週' + WEEKDAY_ZH[weekdayOf(date)] + '）沒有排定的習慣。</div>';
         else {
           if (habitSkipMode) html += '<div class="skip-banner">💤 休息標記模式：點習慣可標成「休息日」，不算沒做到，也不會中斷連續天數。<button type="button" class="btn btn-xs" data-action="skip-mode">完成</button></div>';
-          html += '<div class="habit-grid">';
-          list.forEach(function (h) {
-            var isDone = d.h[h.id] && d.h[h.id].done, sk = isSkipped(date, h.id);
-            var streak = habitStreak(h, date);
-            html += '<button type="button" class="habit-tile' + (isDone ? " done" : (sk ? " skip" : "")) + (habitSkipMode ? " skip-mode" : "") + '" data-action="toggle-habit" data-id="' + h.id + '"' + (habitSkipMode ? ' data-mode="skip"' : "") + '>' +
-              '<span class="ht-check">' + (isDone ? "✓" : (sk ? "💤" : "")) + '</span>' +
-              '<span class="ht-emoji">' + escHtml(h.emoji || "◻️") + '</span>' +
-              '<span class="ht-name">' + escHtml(h.name) + '</span>' +
-              '<span class="ht-streak">' + (isWeekly(h)
-                ? "本週 " + weekDoneCount(h, date) + " / " + h.perWeek + " 次" + (weekMet(h, weekStart(date)) ? " ✓" : "") + (streak > 0 ? " · 🔥 " + streak + " 週" : "")
-                : (sk ? "休息日（豁免）" : (streak > 0 ? "🔥 連續 " + streak + " 次" : "&nbsp;"))) + '</span></button>';
-          });
-          html += '</div>';
+          var g14 = habitGroups(date), days14 = [];
+          for (var i = 13; i >= 0; i--) days14.push(shiftDate(date, -i));
+          var r14 = habitRate14(list, date), p14 = habitRate14(list, shiftDate(date, -14));
+          html += '<div class="meta" style="margin-bottom:12px;">近 14 天完成率 <strong style="color:var(--text);">' + (r14 == null ? "—" : Math.round(r14) + "%") + '</strong>' +
+            (r14 != null && p14 != null ? '（' + (Math.round(r14) === Math.round(p14) ? "與前 14 天相同" : "比前 14 天 " + (r14 > p14 ? "▲ " : "▼ ") + Math.abs(Math.round(r14) - Math.round(p14)) + " 個百分點") + '）' : "") + '<br>點名稱打勾，點格子看那天的紀錄。</div>';
+          var head = '<div class="hb-days">' + days14.map(function (dd) { return '<span' + (dd === date ? ' class="cur"' : "") + '>' + WEEKDAY_ZH[weekdayOf(dd)] + '</span>'; }).join("") + '</div>';
+          var seen = {};
+          var row = function (h) {
+            var isDone = isHabitDone(date, h.id), sk = isSkipped(date, h.id), streak = habitStreak(h, date), t = habitTally(h, date);
+            var sub = isWeekly(h)
+              ? "本週 " + weekDoneCount(h, date) + " / " + h.perWeek + " 次" + (weekMet(h, weekStart(date)) ? " ✓" : "") + (streak > 0 ? " · 🔥 " + streak + " 週" : "")
+              : (t.tot ? "做到 " + t.done + " / " + t.tot + " 天" : "還沒有紀錄") + (streak > 1 ? " · 🔥 連續 " + streak + " 次" : "") + (sk ? " · 今天休息" : "");
+            if (sk && date !== logicalToday()) sub = sub.replace("今天休息", "這天休息");
+            return '<div class="hb-row' + (isDone ? " done" : (sk ? " skip" : "")) + (habitSkipMode ? " skip-mode" : "") + '">' +
+              '<button type="button" class="hb-head" aria-pressed="' + (isDone ? "true" : "false") + '" data-action="toggle-habit" data-id="' + h.id + '"' + (habitSkipMode ? ' data-mode="skip"' : "") + '>' +
+              '<span class="hb-check">' + (isDone ? "✓" : (sk ? "💤" : "")) + '</span><span class="hb-main"><span class="hb-name">' + escHtml((h.emoji ? h.emoji + " " : "") + h.name) + '</span>' +
+              '<span class="hb-sub">' + sub + '</span></span></button>' +
+              '<div class="hab-strip d14">' + days14.map(function (dd) {
+                var c = habitCell(h, dd); seen[c.cls || "miss"] = true;
+                return '<span class="' + c.cls + '" data-tip="' + attr(formatDateZh(dd) + "\n" + h.name + "：" + c.text) + '">' + (c.cls === "done" ? "✓" : "") + '</span>';
+              }).join("") + '</div></div>';
+          };
+          html += g14.todo.length
+            ? '<div class="hab-group">還沒做 ' + g14.todo.filter(function (h) { return !habitIsSettled(h, date); }).length + '</div>' + head + g14.todo.map(row).join("")
+            : '<div class="hab-group">🎉 沒有待做的習慣了</div>';
+          if (g14.rest.length) html += '<div class="hab-group rest">' + restLabel(g14.rest, date) + '</div>' + head + g14.rest.map(row).join("");
+          var lg = [["done", "background:#16a34a;", "做到"], ["miss", "background:var(--c-miss);", "沒做到"], ["todo", "border:2px solid var(--primary);", "今天還沒做"], ["skip", null, "休息日"], ["off", "border:1px dashed var(--c-off);", "不用做"], ["wk", "background:var(--wk-cell, #eef2f6);", "每週習慣沒做的日子"], ["na", "background:var(--wk-cell, #eef2f6);opacity:0.45;", "還沒建立"]];
+          html += '<div class="chart-legend" style="margin-top:10px;">' + lg.filter(function (x) { return seen[x[0]]; }).map(function (x) {
+            return '<span><i class="lg-bar' + (x[1] ? "" : " lg-skip") + '" style="' + (x[1] || "") + 'width:14px;height:14px;"></i>' + x[2] + '</span>';
+          }).join("") + '</div>';
           var dailyList = list.filter(function (h) { return !isWeekly(h); });
           var allSkipped = dailyList.every(function (h) { return isSkipped(date, h.id) || isHabitDone(date, h.id); }) && skipN > 0;
           if (dailyList.length) html += '<div class="btn-row" style="margin:12px 0 0;">' +
@@ -1857,6 +2001,9 @@
         var b = $id("set-boundary"), g = $id("set-goal");
         if (b && document.activeElement !== b) b.value = String(state.settings.boundaryHour);
         if (g && document.activeElement !== g) g.value = String(state.settings.ratioGoal);
+        [["set-def-wake", "defWake"], ["set-def-sleep", "defSleep"]].forEach(function (x) {
+          var el = $id(x[0]); if (el && document.activeElement !== el) el.value = state.settings[x[1]];
+        });
       }
 
       // 每秒更新計時顯示；每 30 秒重畫今日數字（避開正在輸入的欄位）
@@ -1917,9 +2064,10 @@
         var rows = [], today = logicalToday();
         for (var i = n - 1; i >= 0; i--) {
           var date = shiftDate(endDate, -i), st = dayStats(date, true), d = peekDay(date);
-          var w = hmToMin(d.wake.t), s = hmToMin(d.sleep.t), live = false;
+          var ew = effTime(date, "wake"), es = effTime(date, "sleep");
+          var w = hmToMin(ew.t), s = date === today && es.auto ? null : hmToMin(es.t), live = false;
           if (s != null) { if (w != null ? s <= w : s < 720) s += 1440; }
-          else if (w != null && date === today) { var nw = new Date(); s = nw.getHours() * 60 + nw.getMinutes(); if (s < w) s += 1440; live = true; }
+          else if (w != null && date === today) { s = liveEndMin(w, es.t); live = true; if (s == null) w = null; }
           rows.push({
             date: date, st: st, pct: st.ratio == null ? null : st.ratio * 100, complete: st.ratio != null && !st.awakeLive,
             wake: w, sleep: s, sleepLive: live
@@ -2012,7 +2160,7 @@
           }
           if ((n - 1 - i) % k === 0) s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" class="ch-lbl">' + formatDateShort(r.date) + '</text>';
           var d = peekDay(r.date);
-          var tip = formatDateZh(r.date) + "\n起床 " + (d.wake.t || "—") + " ／ 就寢 " + (d.sleep.t || (r.sleepLive ? "（還沒睡）" : "—")) +
+          var tip = formatDateZh(r.date) + "\n起床 " + (r.st.wake || "—") + " ／ 就寢 " + (r.sleepLive ? "（還沒睡）" : (r.st.sleep || "—")) +
             (r.st.awake != null ? "\n清醒 " + fmtDur(r.st.awake) + (r.st.awakeLive ? "（到目前為止）" : "") : "");
           s += '<rect x="' + x0 + '" y="' + pt + '" width="' + slot + '" height="' + (ih + pb) + '" fill="transparent" data-tip="' + attr(tip) + '"/>';
         });
@@ -2395,7 +2543,7 @@
         html += '<div class="card"><details class="tbl"><summary>📋 表格檢視（' + n + ' 天）</summary><div class="table-scroll"><table class="data"><thead><tr><th>日期</th><th>起床</th><th>就寢</th><th>清醒</th><th>計畫</th><th>比例</th><th>習慣</th></tr></thead><tbody>' +
           rows.slice().reverse().map(function (r) {
             var d = peekDay(r.date);
-            return '<tr><td>' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</td><td>' + (d.wake.t || "—") + '</td><td>' + (d.sleep.t || "—") + '</td>' +
+            return '<tr><td>' + formatDateShort(r.date) + ' 週' + WEEKDAY_ZH[weekdayOf(r.date)] + '</td><td>' + (r.st.wake || "—") + '</td><td>' + (r.sleepLive ? "—" : r.st.sleep || "—") + '</td>' +
               '<td>' + (r.st.awake == null ? "—" : (r.st.awake / 60).toFixed(1) + "h") + '</td><td>' + Math.round(r.st.projMin) + ' 分</td>' +
               '<td>' + fmtPct(r.pct) + '</td><td>' + (r.st.habitsTotal ? r.st.habitsDone + "/" + r.st.habitsTotal : "—") + '</td></tr>';
           }).join("") + '</tbody></table></div></details></div>';
@@ -2416,6 +2564,7 @@
 
       // ==================== 修改資料 ====================
       async function commit(msg) {
+        fillDefaultTimes(logicalToday());
         await saveState();
         renderAll();
         markDirty();
@@ -2432,11 +2581,47 @@
         if (seg) segs.push(seg);
         d.p[pid] = { adv: true, min: clamp(e.min + mins, 0, 1440), note: e.note, segs: normSegs(segs), u: stamp() };
       }
+      // v1.4：今日頁快速加時間。連按同一個計畫會累計，20 秒內可以一次復原
+      var quickUndo = null, quickUndoTimer = null;   // { date, pid, mins, hadAdv }
+      function isTyping() {
+        var ae = document.activeElement;
+        return Boolean(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT"));
+      }
+      function clearQuickUndo() { clearTimeout(quickUndoTimer); quickUndo = null; }
+      function expireQuickUndo() {
+        clearTimeout(quickUndoTimer);
+        quickUndoTimer = setTimeout(function () {
+          if (isTyping()) { expireQuickUndo(); return; }
+          quickUndo = null; renderToday();
+        }, 20000);
+      }
+      async function quickAdd(pid, mins) {
+        var p = findProject(pid); if (!p || !(mins > 0)) return;
+        var date = activeDate, e0 = peekDay(date).p[pid], before = e0 ? e0.min : 0, hadAdv = Boolean(e0 && e0.adv);
+        if (before >= 1440) { showToast("一天最多 24 小時"); return; }
+        addMinutes(date, pid, mins);
+        var delta = peekDay(date).p[pid].min - before;
+        if (quickUndo && quickUndo.pid === pid && quickUndo.date === date) quickUndo.mins += delta;
+        else quickUndo = { date: date, pid: pid, mins: delta, hadAdv: hadAdv };
+        expireQuickUndo();
+        await commit("＋" + delta + " 分　" + p.name + " 共 " + fmtDur(before + delta));
+      }
+      async function undoQuickAdd() {
+        var q = quickUndo; if (!q) return;
+        clearQuickUndo();
+        var d = dayOf(q.date), e = d.p[q.pid]; if (!e) { renderToday(); return; }
+        var min = Math.max(0, e.min - q.mins);
+        d.p[q.pid] = { adv: q.hadAdv || min > 0, min: min, note: e.note, segs: e.segs || [], u: stamp() };
+        await commit("↩ 已復原 " + q.mins + " 分");
+      }
       function stopTimerInternal() {
         var t = state.timer, end = Date.now();
         var mins = Math.round(timerElapsedMs() / 60000);
         var info = { pid: t.pid, date: t.date, mins: mins, s: t.start, e: end };
-        if (mins >= 1 && findProject(t.pid)) addMinutes(t.date, t.pid, mins, { s: t.start, e: end, n: "" });
+        if (mins >= 1 && findProject(t.pid)) {
+          addMinutes(t.date, t.pid, mins, { s: t.start, e: end, n: "" });
+          fillDefaultTimes(t.date);   // 跨日才停止的計時也要有當天的作息時間
+        }
         state.timer = { pid: "", start: 0, date: "", u: stamp() };
         return info;
       }
@@ -3063,7 +3248,7 @@
         Object.keys(O.weeks).concat(Object.keys(C.weeks)).forEach(function (k) { wks[k] = true; });
         Object.keys(wks).forEach(function (k) { var w = O.weeks[k]; out.weeks[k] = w ? { good: w.good, next: w.next, u: T } : { good: "", next: "", u: T }; });
         out.timer = clone(C.timer);   // 計時器維持目前狀態
-        out.settings = { boundaryHour: O.settings.boundaryHour, ratioGoal: O.settings.ratioGoal, u: T };
+        out.settings = { boundaryHour: O.settings.boundaryHour, ratioGoal: O.settings.ratioGoal, defWake: C.settings.defWake, defSleep: C.settings.defSleep, u: T };
         return normalizeDataset(out);
       }
       async function restoreVersion() {
@@ -3262,7 +3447,7 @@
         var rows = [head.map(csvCell).join(",")];
         Object.keys(state.days).sort().forEach(function (date) {
           var d = state.days[date], st = dayStats(date, false);
-          var row = [date, d.wake.t, d.sleep.t, st.awake == null || st.awakeLive ? "" : st.awake, Math.round(st.projMin),
+          var row = [date, d.wake.t, st.awakeLive ? "" : d.sleep.t, st.awake == null || st.awakeLive ? "" : st.awake, Math.round(st.projMin),
             st.ratio == null || st.awakeLive ? "" : (st.ratio * 100).toFixed(1), st.advanced, st.habitsDone, st.habitsTotal]
             .concat(projs.map(function (p) { var e = d.p[p.id]; return e ? e.min : ""; }))
             .concat(habits.map(function (h) {
@@ -3329,12 +3514,21 @@
               await commit(f === "wake" ? "☀️ 早安！已記錄起床 " + nowHM() : "🌙 晚安！已記錄就寢 " + nowHM());
               break;
             }
+            case "set-default-time": {
+              var f3 = el.getAttribute("data-field"), dt = defTime(f3);
+              if (!dt) break;
+              setTime(f3, dt);
+              await commit("✓ " + (f3 === "wake" ? "起床" : "就寢") + "時間 " + dt);
+              break;
+            }
             case "clear-time": {
               var f2 = el.getAttribute("data-field");
               setTime(f2, "");
               await commit("已清除" + (f2 === "wake" ? "起床" : "就寢") + "時間");
               break;
             }
+            case "quick-min": await quickAdd(id, Number(el.getAttribute("data-min"))); break;
+            case "quick-undo": await undoQuickAdd(); break;
             case "start-timer": await startTimer(id); break;
             case "stop-timer": await stopTimer(); break;
             case "open-entry": openEntry(activeDate, id); break;
@@ -3360,11 +3554,13 @@
             case "toggle-adv": {
               var dd = dayOf(activeDate), ent = dd.p[id] || { adv: false, min: 0, note: "", u: 0 };
               if (ent.min > 0 && ent.adv) { openEntry(activeDate, id); showToast("已有投入時間，要取消請先把時間歸零"); break; }
+              clearQuickUndo();
               dd.p[id] = { adv: !ent.adv, min: ent.min, note: ent.note, segs: ent.segs || [], u: stamp() };
               await commit();
               break;
             }
             case "toggle-habit": {
+              freezeHabits(activeDate);
               var hd = dayOf(activeDate), cur = hd.h[id];
               if (el.getAttribute("data-mode") === "skip") {
                 if (isWeekly(findHabit(id))) { showToast("「每週 N 次」的習慣哪天做都可以，不需要標休息"); break; }
@@ -3513,7 +3709,7 @@
             var f = t.getAttribute("data-time-field");
             var v = t.value ? t.value.slice(0, 5) : "";
             if (v && !isValidHM(v)) return;
-            if (v === peekDay(activeDate)[f].t) return;
+            if (v === effTime(activeDate, f).t) return;
             setTime(f, v);
             await commit(v ? (f === "wake" ? "☀️ 起床 " : "🌙 就寢 ") + v : null);
             return;
@@ -3522,6 +3718,7 @@
             var d = dayOf(activeDate), nv = t.value.slice(0, 1000);
             if (nv === d.note.v) return;
             d.note = { v: nv, u: stamp() };
+            fillDefaultTimes(logicalToday());
             await saveState(); markDirty(); showToast("✓ 已儲存備註");
             return;
           }
@@ -3553,6 +3750,7 @@
             var note = $id("entry-note").value.trim().slice(0, 200);
             dayOf(entryCtx.date).p[entryCtx.pid] = { adv: adv, min: mins, note: note, segs: normSegs(entryCtx.segs || []), u: stamp() };
             closeModal("modal-entry");
+            clearQuickUndo();
             await commit("✓ 已儲存");
             return;
           }
@@ -3570,8 +3768,15 @@
             state.settings = {
               boundaryHour: clamp(parseInt($id("set-boundary").value, 10) || 0, 0, 6),
               ratioGoal: clamp(num(parseFloat($id("set-goal").value), 0), 0, 100),
+              defWake: isValidHM($id("set-def-wake").value.slice(0, 5)) ? $id("set-def-wake").value.slice(0, 5) : "",
+              defSleep: isValidHM($id("set-def-sleep").value.slice(0, 5)) ? $id("set-def-sleep").value.slice(0, 5) : "",
               u: stamp()
             };
+            // 今天已經帶入的預設值跟著改；過去的日子不動
+            var td = state.days[logicalToday()];
+            if (td) ["wake", "sleep"].forEach(function (k) {
+              if (isAutoTime(td[k]) && td[k].t !== defTime(k)) td[k] = { t: defTime(k), u: td[k].u + 1 };
+            });
             if (activeDate > logicalToday()) activeDate = logicalToday();
             document.activeElement && document.activeElement.blur && document.activeElement.blur();
             await commit("✓ 已儲存一般設定");
@@ -3676,6 +3881,7 @@
         await loadState();
         activeDate = logicalToday(); lastLogicalToday = activeDate;
         appReady = true;
+        if (fillDefaultTimes(activeDate)) await saveState();
         renderAll();
         if (isGhConfigured() && ghCfg.autoSync !== false && navigator.onLine) syncWithGitHub(false, true);
         setupOfflineShell();
@@ -3690,6 +3896,7 @@
         pendingHabitCount: function () { return pendingHabitCount(); },
         weekDoneCount: function (hid, date) { return weekDoneCount(findHabit(hid), date); },
         countedHabitIds: function (date) { return countedHabits(date).map(function (h) { return h.id; }); },
+        fillDefaultTimes: function (d) { return fillDefaultTimes(d); }, effTime: function (d, f) { return effTime(d, f); },
         getState: function () { return state; }, setState: function (s) { state = normalizeDataset(s); renderAll(); }
       };
     })();
